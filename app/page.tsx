@@ -120,7 +120,12 @@ export default function Home() {
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const chosen = packages.find((item) => item.name === selectedPackage);
-    if (!selectedCare) {\n      setFormState("error");\n      setFormMessage("Please choose a Care plan to continue. A Care plan is required with every website package.");\n      return;\n    }\n    if (!supabase) {
+    if (!selectedCare) {
+      setFormState("error");
+      setFormMessage("Please choose a Care plan to continue. A Care plan is required with every website package.");
+      return;
+    }
+    if (!supabase) {
       setFormState("error");
       setFormMessage("The enquiry form is not connected yet. Please contact the team directly.");
       return;
