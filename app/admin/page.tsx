@@ -149,8 +149,9 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
-    if (!admin || !supabase) return;
-    const channel = supabase
+    const client = supabase;
+    if (!admin || !client) return;
+    const channel = client
       .channel("sat-proposal-admin-live-chat")
       .on("postgres_changes", { event: "*", schema: "public", table: "chat_conversations", filter: "subject=eq.sat-proposal" }, () => {
         void loadChats();
@@ -161,7 +162,7 @@ export default function AdminPage() {
         if (selectedChat?.id === incoming.conversation_id) void loadChatMessages(incoming.conversation_id);
       })
       .subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    return () => { void client.removeChannel(channel); };
   }, [admin, selectedChat?.id]);
 
   useEffect(() => {
