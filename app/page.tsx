@@ -87,8 +87,8 @@ export default function Home() {
       setIntroVisible(false);
       return;
     }
-    const leaveTimer = window.setTimeout(() => setIntroLeaving(true), 7600);
-    const finishTimer = window.setTimeout(() => setIntroVisible(false), 8500);
+    const leaveTimer = window.setTimeout(() => setIntroLeaving(true), 4200);
+    const finishTimer = window.setTimeout(() => setIntroVisible(false), 5100);
     return () => {
       window.clearTimeout(leaveTimer);
       window.clearTimeout(finishTimer);
@@ -169,10 +169,10 @@ export default function Home() {
           <div className="intro-math intro-math-three">ƒ(x)</div>
           <div className="intro-center">
             <div className="intro-monogram"><span>A</span><span>K</span><i /></div>
-            <p className="intro-overline">A NEW WAY TO THINK ABOUT</p>
-            <h1>MR. ABDULLAH<br /><em>KHALED</em></h1>
+            <p className="intro-overline">A PERSONAL WELCOME FOR</p>
+            <h1>WELCOME,<br /><em>MR. ABDULLAH KHALED</em></h1>
             <div className="intro-rule"><i /></div>
-            <p className="intro-tagline">MASTER SAT MATH.<br /><span>UNLOCK YOUR POTENTIAL.</span></p>
+            <p className="intro-tagline">YOUR SAT MATHEMATICS<br /><span>JOURNEY STARTS HERE.</span></p>
           </div>
           <div className="intro-bottomline">
             <span>CLARITY IN EVERY CONCEPT</span>
