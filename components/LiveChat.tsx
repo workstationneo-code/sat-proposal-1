@@ -230,7 +230,7 @@ export default function LiveChat() {
           <div className="sat-chat-powered">PRIVATE WEBSITE CONVERSATION</div>
         </section>
       )}
-      <button className="sat-chat-launcher" type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close live chat" : "Open live chat"}>
+      <button className={"sat-chat-launcher" + (open ? " is-open" : "")} type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close live chat" : "Open live chat"}>
         {open ? <X size={21} /> : <><MessageCircle size={21} /><span>Chat with us</span></>}
       </button>
     </div>
