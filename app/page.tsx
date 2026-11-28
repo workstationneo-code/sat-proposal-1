@@ -130,22 +130,25 @@ export default function Home() {
       setFormMessage("The enquiry form is not connected yet. Please contact the team directly.");
       return;
     }
-    const { data: inquiry, error } = await supabase.from("sat_proposal_inquiries").insert({
+    const inquiryId = crypto.randomUUID();
+    const { error } = await supabase.from("sat_proposal_inquiries").insert({
+      id: inquiryId,
       full_name: String(form.get("name") || "").trim(),
       email: String(form.get("email") || "").trim(),
       phone: String(form.get("phone") || "").trim() || null,
       selected_package: selectedPackage,
       package_price: Number(chosen?.price.replaceAll(",", "") || 0),
-      care_interval: selectedCare || null,
+      care_interval: selectedCare,
       message: String(form.get("message") || "").trim() || null,
-    }).select("id").single();
-    if (error || !inquiry) {
+    });
+    if (error) {
+      console.error("SAT proposal enquiry insert failed:", error);
       setFormState("error");
       setFormMessage("We couldn't send your enquiry. Please try again in a moment.");
       return;
     }
     const { error: notificationError } = await supabase.functions.invoke("sat-proposal-notify", {
-      body: { inquiry_id: inquiry.id },
+      body: { inquiry_id: inquiryId },
     });
     if (notificationError) {
       console.error("Enquiry saved, but email notification could not be sent.", notificationError);
