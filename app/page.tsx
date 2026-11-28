@@ -103,7 +103,7 @@ export default function Home() {
       setFormMessage("The enquiry form is not connected yet. Please contact the team directly.");
       return;
     }
-    const { error } = await supabase.from("sat_proposal_inquiries").insert({
+    const { data: inquiry, error } = await supabase.from("sat_proposal_inquiries").insert({
       full_name: String(form.get("name") || "").trim(),
       email: String(form.get("email") || "").trim(),
       phone: String(form.get("phone") || "").trim() || null,
@@ -111,11 +111,17 @@ export default function Home() {
       package_price: Number(chosen?.price.replaceAll(",", "") || 0),
       care_interval: selectedCare || null,
       message: String(form.get("message") || "").trim() || null,
-    });
-    if (error) {
+    }).select("id").single();
+    if (error || !inquiry) {
       setFormState("error");
       setFormMessage("We couldn't send your enquiry. Please try again in a moment.");
       return;
+    }
+    const { error: notificationError } = await supabase.functions.invoke("sat-proposal-notify", {
+      body: { inquiry_id: inquiry.id },
+    });
+    if (notificationError) {
+      console.error("Enquiry saved, but email notification could not be sent.", notificationError);
     }
     setFormState("success");
     setFormMessage("Your enquiry has been received. Thank you — we'll be in touch.");
