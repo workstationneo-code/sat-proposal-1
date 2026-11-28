@@ -285,3 +285,40 @@ h2{font:600 clamp(42px,5vw,64px)/1.1 var(--display);letter-spacing:-3.2px;margin
 @keyframes introExit{to{opacity:0;transform:scale(1.035);filter:blur(8px);visibility:hidden}}
 @media(max-width:600px){.intro-edition{display:none}.intro-topline,.intro-bottomline{left:22px;right:22px}.intro-center{padding:30px 0}.intro-monogram{width:65px;height:65px;margin-bottom:34px}.intro-overline{font-size:8px;letter-spacing:2.6px}.intro-center h1{font-size:clamp(43px,11vw,66px)}.intro-tagline{font-size:13px;letter-spacing:.12em}.intro-orbit-a{width:112vw}.intro-orbit-b{width:130vw}.intro-orbit-c{width:86vw}.intro-math-one{left:8%;top:24%}.intro-math-two{right:8%;top:29%}.intro-math-three{left:9%;bottom:22%}.intro-bottomline{font-size:7px;letter-spacing:1px}.intro-progress{width:22vw}}
 @media(prefers-reduced-motion:reduce){.cinematic-intro{display:none!important}.cinematic-intro *{animation:none!important;transition:none!important}}
+
+
+/* Natural, welcoming intro and small-screen refinements */
+.cinematic-intro{min-height:100svh;min-height:100dvh}
+.intro-center{width:min(92vw,980px)}
+.intro-monogram{width:58px;height:58px;margin-bottom:27px;opacity:.72}
+.intro-overline{letter-spacing:2.8px;margin-bottom:16px}
+.intro-center h1{font-size:clamp(40px,7.2vw,88px);line-height:1.02;letter-spacing:-.065em}
+.intro-center h1 em{display:inline-block;font-size:.78em;letter-spacing:-.055em}
+.intro-tagline{font-size:clamp(12px,1.55vw,17px);letter-spacing:.13em}
+.intro-orbit-a{opacity:.42}
+.intro-orbit-b{opacity:.28}
+.intro-orbit-c{opacity:.2}
+.intro-math{opacity:.45}
+.intro-progress i{animation-duration:4s}
+@media(max-width:600px){
+  .cinematic-intro{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  .intro-center{width:calc(100% - 34px);padding:24px 0}
+  .intro-monogram{width:48px;height:48px;margin-bottom:25px;font-size:21px}
+  .intro-overline{font-size:7px;letter-spacing:2px;margin-bottom:13px}
+  .intro-center h1{font-size:clamp(34px,9vw,49px);line-height:1.08;letter-spacing:-.06em}
+  .intro-center h1 em{font-size:.8em;max-width:100%;overflow-wrap:anywhere}
+  .intro-tagline{font-size:11px;line-height:1.65;letter-spacing:.09em}
+  .intro-orbit-a{width:125vw}
+  .intro-orbit-b{width:145vw}
+  .intro-orbit-c{display:none}
+  .intro-math{display:none}
+  .intro-topline{top:max(18px,env(safe-area-inset-top));left:18px;right:18px}
+  .intro-bottomline{bottom:max(18px,env(safe-area-inset-bottom));left:18px;right:18px}
+  .intro-skip{font-size:7px;padding:9px 10px}
+  .intro-progress{width:19vw}
+}
+@media(max-width:380px){
+  .intro-center h1{font-size:32px}
+  .intro-center h1 em{font-size:.76em}
+  .intro-bottomline{font-size:6px;gap:8px}
+}
