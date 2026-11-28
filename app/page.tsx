@@ -8,6 +8,7 @@ import {
   Menu, MessageCircle, Play, ShieldCheck, Sparkles, Target, X, Zap,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import LiveChat from "@/components/LiveChat";
 
 const packages = [
   {
@@ -297,6 +298,7 @@ export default function Home() {
       </section>
 
       <footer className="footer"><a className="brand footer-brand" href="#top"><span className="brand-mark">AK<span>.</span></span><span className="brand-copy"><strong>ABDULLAH KHALED</strong><small>SAT MATHEMATICS</small></span></a><p>Clarity in every concept. Confidence in every question.</p><div><span>DESIGNED & DEVELOPED BY</span><strong>VELTRIX<span>®</span></strong><a className="admin-footer-link" href="/admin">Admin Login</a></div><small className="copyright">© {new Date().getFullYear()} Abdullah Khaled. All rights reserved.</small></footer>
+      <LiveChat />
       </main>
     </>
   );
