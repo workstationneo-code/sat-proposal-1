@@ -1,10 +1,11 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BookOpen, BrainCircuit, Check,
-  ChevronDown, CircleHelp, Clock3, Compass, GraduationCap, Layers3,
+  ChevronDown, Clock3, Compass, GraduationCap, Layers3,
   Menu, MessageCircle, Play, ShieldCheck, Sparkles, Target, X, Zap,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -81,7 +82,8 @@ export default function Home() {
     event.preventDefault();
     setFormState("loading");
     setFormMessage("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const chosen = packages.find((item) => item.name === selectedPackage);
     if (!supabase) {
       setFormState("error");
@@ -104,7 +106,7 @@ export default function Home() {
     }
     setFormState("success");
     setFormMessage("Your enquiry has been received. Thank you — we'll be in touch.");
-    event.currentTarget.reset();
+    formElement.reset();
   }
 
   return (
