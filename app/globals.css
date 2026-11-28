@@ -510,3 +510,33 @@ html{scroll-behavior:smooth}
   .site-cursor-glow{display:none}
   .math-challenge-backdrop,.math-challenge-panel{animation:none}
 }
+
+/* Searchable proposal navigator */
+.section-command-launcher{position:fixed;right:22px;bottom:22px;z-index:1080;display:flex;align-items:center;gap:9px;height:42px;padding:0 13px;border:1px solid #ffffff35;background:#142738;color:#e5eddb;box-shadow:0 10px 30px #07131d55;font:600 10px var(--sans);cursor:pointer;transition:transform .2s,border-color .2s}
+.section-command-launcher:hover{transform:translateY(-3px);border-color:#d8f36a88}
+.section-command-launcher kbd{padding:3px 5px;border:1px solid #ffffff30;color:#a9b8a6;font:8px var(--mono)}
+.section-palette-backdrop{position:fixed;inset:0;z-index:1700;display:flex;justify-content:center;align-items:flex-start;padding: min(18vh,150px) 18px 20px;background:#07131dc9;backdrop-filter:blur(10px);animation:challengeFade .18s ease}
+.section-palette{width:min(100%,510px);background:#f7f8f3;color:#172630;border:1px solid #dce3d4;box-shadow:0 30px 100px #0008;animation:challengeRise .22s ease}
+.section-palette-search{height:62px;padding:0 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e2e7dd;color:#84936f}
+.section-palette-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#1c3039;font:13px var(--sans)}
+.section-palette-search input::placeholder{color:#a0aaa0}
+.section-palette-search kbd{font:8px var(--mono);color:#929d91;border:1px solid #dce3d7;padding:4px 6px}
+.section-palette-label{margin:17px 18px 8px;color:#97a18e;font:8px var(--mono);letter-spacing:1.2px}
+.section-palette-results{padding:0 9px 10px}
+.section-palette-results button{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:12px 11px;border:0;background:transparent;color:#233740;cursor:pointer;transition:background .16s}
+.section-palette-results button:hover,.section-palette-results button.active{background:#edf1e6}
+.section-palette-results button strong,.section-palette-results button small{display:block}
+.section-palette-results button strong{font:600 12px var(--display)}
+.section-palette-results button small{margin-top:4px;color:#87938a;font-size:10px}
+.section-palette-enter{color:#8b9a75;font:14px var(--mono)}
+.section-palette-empty{padding:14px;color:#89948b;font-size:11px}
+.section-palette-foot{display:flex;justify-content:space-between;padding:13px 18px;border-top:1px solid #e2e7dd;color:#9ba59b;font:8px var(--mono);letter-spacing:.8px}
+.section-palette-foot span{color:#81994d}
+@media(max-width:600px){
+  .section-command-launcher{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:40px;padding:0 11px;gap:7px}
+  .section-command-launcher kbd{display:none}
+  .section-palette-backdrop{padding-top:12vh}
+  .section-palette-search{height:56px;padding:0 13px}
+  .section-palette-results button{padding:13px 10px}
+}
+@media(prefers-reduced-motion:reduce){.section-palette-backdrop,.section-palette{animation:none}.section-command-launcher{transition:none}}
