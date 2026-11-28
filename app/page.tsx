@@ -143,18 +143,18 @@ export default function Home() {
         <div className="hero-grid" />
         <div className="hero-glow" />
         <div className="hero-content">
-          <motion.div className="eyebrow light" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }}><span className="eyebrow-dot" /> A DIGITAL EXPERIENCE BY VELTRIX</div>
-          <motion.h1 initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .25, duration: .8 }}>Welcome,<br /><em>Mr. Abdullah Khaled.</em></h1>
-          <motion.p className="hero-lede" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .55 }}>Your teaching deserves a platform of its own. A focused SAT Math experience designed to turn ambitious students into confident problem-solvers.</p>
-          <motion.div className="hero-actions" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .7 }}>
+          <div className="eyebrow light hero-enter" style={{ animationDelay: ".15s" }}><span className="eyebrow-dot" /> A DIGITAL EXPERIENCE BY VELTRIX</div>
+          <h1 className="hero-enter" style={{ animationDelay: ".25s" }}>Welcome,<br /><em>Mr. Abdullah Khaled.</em></h1>
+          <p className="hero-lede hero-enter" style={{ animationDelay: ".55s" }}>Your teaching deserves a platform of its own. A focused SAT Math experience designed to turn ambitious students into confident problem-solvers.</p>
+          <div className="hero-actions hero-enter" style={{ animationDelay: ".7s" }}>
             <button className="button button-lime" onClick={() => scrollToContact()}>Explore the proposal <ArrowUpRight size={17} /></button>
             <a className="text-link light-link" href="#vision"><span className="play-icon"><Play size={12} fill="currentColor" /></span> Discover the vision</a>
           </div>
-          <motion.div className="hero-meta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .95 }}>
+          <div className="hero-meta hero-enter" style={{ animationDelay: ".95s" }}>
             <span><b>01</b> PERSONAL BRAND</span><span><b>02</b> SAT MATH ONLY</span><span><b>03</b> BUILT TO GROW</span>
           </div>
         </div>
-        <motion.div className="hero-art" initial={{ opacity: 0, scale: .8, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 1.2, delay: .25, ease: [0.16, 1, 0.3, 1] }}>
+        <div className="hero-art hero-art-enter">
           <div className="orbit orbit-one" /><div className="orbit orbit-two" />
           <div className="math-card math-card-top"><span>FUNCTIONS</span><strong>f(x) = ax² + bx + c</strong><small>ADVANCED MATH</small></div>
           <div className="math-core"><div className="core-inner"><span>∑</span><small>THINK IN<br />SOLUTIONS</small></div></div>
