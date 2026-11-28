@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  ArrowDownLeft, ArrowUpRight, Check, ChevronDown, Clock3, Inbox,
-  LogOut, Mail, MessageSquare, Phone, Search, ShieldCheck, UserRound, X, Send,
+  ArrowDownLeft, ArrowUpRight, Check, ChevronDown, Clock3, Inbox, MessageCircle,
+  LogOut, Mail, MessageSquare, Phone, Search, ShieldCheck, X, Send,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
