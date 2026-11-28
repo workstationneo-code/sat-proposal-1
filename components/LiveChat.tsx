@@ -16,6 +16,7 @@ type ChatMessage = {
 export default function LiveChat() {
   const [open, setOpen] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversationStatus, setConversationStatus] = useState<"open" | "resolved">("open");
   const [visitorName, setVisitorName] = useState("");
   const [nameInput, setNameInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -54,7 +55,7 @@ export default function LiveChat() {
       }
       const { data } = await supabase!
         .from("chat_conversations")
-        .select("id,visitor_name")
+        .select("id,visitor_name,status")
         .eq("owner_id", user.id)
         .eq("subject", "sat-proposal")
         .eq("status", "open")
@@ -64,6 +65,7 @@ export default function LiveChat() {
       if (!cancelled && data?.id) {
         setConversationId(data.id);
         setVisitorName(data.visitor_name);
+        setConversationStatus(data.status as "open" | "resolved");
         await loadMessages(data.id);
       }
     }
@@ -75,6 +77,15 @@ export default function LiveChat() {
     if (!open || !conversationId || !supabase) return;
     const channel = supabase
       .channel("sat-proposal-visitor-" + conversationId)
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "chat_conversations",
+        filter: "id=eq." + conversationId,
+      }, (payload) => {
+        const row = payload.new as { status: "open" | "resolved" };
+        setConversationStatus(row.status);
+      })
       .on("postgres_changes", {
         event: "INSERT",
         schema: "public",
@@ -116,7 +127,7 @@ export default function LiveChat() {
     await supabase.auth.updateUser({ data: { visitor_name: name } });
     const { data: existing } = await supabase
       .from("chat_conversations")
-      .select("id,visitor_name")
+      .select("id,visitor_name,status")
       .eq("owner_id", user.id)
       .eq("subject", "sat-proposal")
       .eq("status", "open")
@@ -141,13 +152,14 @@ export default function LiveChat() {
     }
     setVisitorName(name);
     setConversationId(id);
+    setConversationStatus("open");
     await loadMessages(id);
     setStarting(false);
   }
 
   async function sendMessage(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || !conversationId || !draft.trim() || loading) return;
+    if (!supabase || !conversationId || conversationStatus !== "open" || !draft.trim() || loading) return;
     const body = draft.trim().slice(0, 2000);
     setLoading(true);
     setError("");
