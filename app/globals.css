@@ -443,3 +443,70 @@ h2{font:600 clamp(42px,5vw,64px)/1.1 var(--display);letter-spacing:-3.2px;margin
   .sat-chat-header{height:58px;min-height:58px}
   .sat-chat-powered{display:none}
 }
+
+
+/* Premium frontend interaction layer — preserves the existing visual identity. */
+html{scroll-behavior:smooth}
+.site-reading-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:1500;pointer-events:none;background:transparent}
+.site-reading-progress i{display:block;height:100%;background:linear-gradient(90deg,#a9c975,#d4e6a8);box-shadow:0 0 12px #b8d87988;transition:width .08s linear}
+.site-cursor-glow{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.48;background:radial-gradient(340px circle at var(--pointer-x,50%) var(--pointer-y,50%),#a9c97512,transparent 72%)}
+.frontend-ambient{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.16}
+.frontend-ambient span{position:absolute;color:#b8d879;font:italic 24px Georgia,serif;animation:ambientDrift 18s ease-in-out infinite}
+.frontend-ambient span:nth-child(1){top:21%;left:3%;animation-delay:-3s}
+.frontend-ambient span:nth-child(2){top:61%;right:4%;font-size:32px;animation-delay:-8s}
+.frontend-ambient span:nth-child(3){top:84%;left:8%;font-size:17px;animation-delay:-12s}
+.frontend-ambient span:nth-child(4){top:39%;right:9%;font-size:19px;animation-delay:-5s}
+.frontend-ambient span:nth-child(5){top:9%;right:24%;font-size:22px;animation-delay:-10s}
+@keyframes ambientDrift{0%,100%{transform:translate3d(0,0,0) rotate(-7deg)}50%{transform:translate3d(9px,-17px,0) rotate(8deg)}}
+.package-card,.feature-item,.math-card,.dash-course,.dash-activity{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;transform-style:preserve-3d}
+.package-card:hover,.feature-item:hover,.math-card:hover{box-shadow:0 18px 48px #0002}
+.package-card:after,.feature-item:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;background:radial-gradient(circle at var(--shine-x,50%) var(--shine-y,50%),#b8d87920,transparent 55%);transition:opacity .2s}
+.package-card:hover:after,.feature-item:hover:after{opacity:1}
+.button,.header-cta,.text-link,.inline-link,.topic-row,.package-button{transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease,color .22s ease}
+.button:hover,.header-cta:hover,.package-button:hover{transform:translateY(-2px)}
+.button:active,.header-cta:active,.package-button:active{transform:translateY(0) scale(.985)}
+.math-challenge-launcher{position:fixed;left:22px;bottom:22px;z-index:1100;display:flex;align-items:center;gap:9px;height:47px;padding:0 16px;border:1px solid #b8d87966;border-radius:999px;background:#142738;color:#d8e8bd;box-shadow:0 12px 35px #07131d55;font:600 10px var(--sans,Arial,sans-serif);letter-spacing:.2px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.math-challenge-launcher:hover{transform:translateY(-3px);box-shadow:0 16px 40px #07131d77}
+.math-challenge-backdrop{position:fixed;inset:0;z-index:1600;background:#07131dcc;backdrop-filter:blur(9px);display:grid;place-items:center;padding:20px;animation:challengeFade .2s ease}
+.math-challenge-panel{width:min(100%,430px);background:#f7f8f3;color:#1b303b;border:1px solid #c8d4bc;box-shadow:0 28px 100px #0007;padding:25px;animation:challengeRise .28s ease}
+.math-challenge-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid #e1e7dc}
+.math-challenge-top span{display:flex;align-items:center;gap:8px;color:#687f45;font:8px var(--mono,monospace);letter-spacing:1px}
+.math-challenge-top button{border:0;background:transparent;color:#607069;padding:5px;cursor:pointer}
+.math-challenge-kicker{margin:22px 0 7px;color:#87965f;font:8px var(--mono,monospace);letter-spacing:1.2px}
+.math-challenge-panel h2{margin:0;font:500 34px var(--display,Arial,sans-serif);letter-spacing:-1px}
+.math-challenge-panel h2 em{color:#819b50}
+.math-challenge-equation{margin:20px 0 13px;padding:23px;background:#142738;color:#d8e8bd;text-align:center;font:500 34px Georgia,serif;letter-spacing:2px}
+.math-challenge-prompt{font-size:11px;color:#718078;line-height:1.6}
+.math-challenge-options{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:17px}
+.math-challenge-options button{height:49px;border:1px solid #dce4d7;background:#fff;color:#263d45;display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px var(--sans,Arial,sans-serif);cursor:pointer;transition:.18s}
+.math-challenge-options button span{color:#94a17f;font:8px var(--mono,monospace)}
+.math-challenge-options button:hover:not(:disabled){border-color:#91a96a;background:#f0f4e9}
+.math-challenge-options button.is-correct{border-color:#7f9e4d;background:#e8f0dc;color:#46622f}
+.math-challenge-options button.is-wrong{border-color:#d5a39b;background:#f7e9e6;color:#a24c42}
+.math-challenge-options button:disabled{cursor:default}
+.math-challenge-feedback{margin-top:15px;padding:13px;background:#f5e9e6;border-left:3px solid #c47a6c;color:#884b43}
+.math-challenge-feedback.success{background:#eaf1df;border-color:#89a85a;color:#4e6934}
+.math-challenge-feedback strong{font-size:11px}
+.math-challenge-feedback p{font-size:10px;line-height:1.65;margin:6px 0 10px;color:#66736b}
+.math-challenge-feedback button{border:0;background:transparent;color:#526f38;padding:0;font:700 10px var(--sans,Arial,sans-serif);text-decoration:underline;cursor:pointer}
+.math-challenge-foot{margin-top:20px;padding-top:13px;border-top:1px solid #e1e7dc;color:#98a29a;font:8px/1.6 var(--mono,monospace)}
+.back-to-top{position:fixed;right:23px;bottom:94px;z-index:1050;width:39px;height:39px;border:1px solid #ffffff30;border-radius:50%;background:#142738;color:#dce8c9;display:grid;place-items:center;box-shadow:0 8px 24px #0003;cursor:pointer;transition:transform .2s,background .2s}
+.back-to-top:hover{transform:translateY(-3px);background:#203d4e}
+@keyframes challengeFade{from{opacity:0}to{opacity:1}}
+@keyframes challengeRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){
+  .frontend-ambient{opacity:.1}
+  .site-cursor-glow{display:none}
+  .math-challenge-launcher{left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:43px;padding:0 13px;font-size:9px}
+  .back-to-top{right:14px;bottom:calc(77px + env(safe-area-inset-bottom,0px));width:36px;height:36px}
+  .math-challenge-panel{padding:20px}
+  .math-challenge-panel h2{font-size:30px}
+  .math-challenge-equation{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .frontend-ambient span{animation:none}
+  .package-card,.feature-item,.math-card,.dash-course,.dash-activity,.button,.header-cta,.package-button{transform:none!important;transition:none!important}
+  .site-cursor-glow{display:none}
+  .math-challenge-backdrop,.math-challenge-panel{animation:none}
+}
