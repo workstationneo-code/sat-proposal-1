@@ -123,6 +123,7 @@ export default function AdminPage() {
     event.preventDefault();
     if (!supabase || !selectedChat || !chatDraft.trim() || chatSending) return;
     setChatSending(true);
+    setLoadError("");
     const { data: userData } = await supabase.auth.getUser();
     const user = userData.user;
     if (!user) {
@@ -285,8 +286,8 @@ export default function AdminPage() {
       </header>
       <div className="admin-content">
         <div className="admin-page-heading">
-          <div><div className="admin-eyebrow">OVERVIEW / ENQUIRIES</div><h1>Your enquiries.</h1><p>Review new opportunities and keep every conversation moving.</p></div>
-          <button className="admin-refresh" onClick={() => void loadInquiries()} disabled={loading}><span className={loading ? "admin-refresh-icon spinning" : "admin-refresh-icon"}>↻</span> Refresh</button>
+          <div><div className="admin-eyebrow">{activeTab === "chat" ? "INBOX / LIVE CHAT" : "OVERVIEW / ENQUIRIES"}</div><h1>{activeTab === "chat" ? "Your conversations." : "Your enquiries."}</h1><p>{activeTab === "chat" ? "Reply to website visitors in real time." : "Review new opportunities and keep every conversation moving."}</p></div>
+          <button className="admin-refresh" onClick={() => activeTab === "chat" ? void loadChats() : void loadInquiries()} disabled={activeTab === "chat" ? chatLoading : loading}><span className={(activeTab === "chat" ? chatLoading : loading) ? "admin-refresh-icon spinning" : "admin-refresh-icon"}>↻</span> Refresh</button>
         </div>
 
         <nav className="admin-section-tabs" aria-label="Admin sections">
@@ -320,7 +321,7 @@ export default function AdminPage() {
         <p className="admin-footnote"><ShieldCheck size={14}/> Enquiry details are private and visible only to your authorised admin account.</p>
         </>}
 
-        {activeTab === "chat" && <section className="admin-chat-workspace">
+        {activeTab === "chat" && <><section className="admin-chat-workspace">
           <aside className="admin-chat-list">
             <div className="admin-chat-list-heading"><div><div className="admin-eyebrow"><MessageCircle size={13}/> WEBSITE MESSAGES</div><h2>Conversations <span>{conversations.length}</span></h2></div><button onClick={() => void loadChats()} aria-label="Refresh conversations">↻</button></div>
             {chatLoading && conversations.length === 0 ? <div className="admin-empty"><span className="admin-spinner"/> Loading chats…</div> : conversations.length === 0 ? <div className="admin-empty"><MessageCircle size={25}/><strong>No conversations yet</strong><span>Visitor messages will appear here.</span></div> : conversations.map((item) => (
@@ -339,7 +340,7 @@ export default function AdminPage() {
               {selectedChat.status === "open" ? <form className="admin-chat-reply" onSubmit={sendAdminChatMessage}><textarea value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} placeholder="Write your reply…" rows={2} maxLength={2000}/><button type="submit" disabled={chatSending || !chatDraft.trim()}><Send size={16}/>{chatSending ? "Sending…" : "Send reply"}</button></form> : <div className="admin-chat-closed-note">This conversation is resolved. Reopen it to send another reply.</div>}
             </>}
           </section>
-        </section>}
+        </section>{loadError && <p className="admin-error admin-load-error">{loadError}</p>}</>}
       </div>
 
       {selected && <div className="admin-modal-backdrop" onClick={() => setSelected(null)}><section className="admin-detail-modal" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="admin-detail-title">
