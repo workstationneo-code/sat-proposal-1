@@ -1,0 +1,213 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import {
+  ArrowDownLeft, ArrowUpRight, Check, ChevronDown, Clock3, Inbox,
+  LogOut, Mail, MessageSquare, Phone, Search, ShieldCheck, UserRound, X,
+} from "lucide-react";
+import { supabase } from "@/lib/supabase";
+
+type Inquiry = {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  selected_package: string;
+  package_price: number;
+  care_interval: string;
+  message: string | null;
+  status: "New" | "Contacted" | "Confirmed" | "Closed";
+  created_at: string;
+};
+
+const ADMIN_EMAIL = "work.station.neo@gmail.com";
+const STATUSES: Inquiry["status"][] = ["New", "Contacted", "Confirmed", "Closed"];
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("en-EG", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit",
+  }).format(new Date(value));
+}
+
+export default function AdminPage() {
+  const [checking, setChecking] = useState(true);
+  const [admin, setAdmin] = useState(false);
+  const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [selected, setSelected] = useState<Inquiry | null>(null);
+  const [savingStatus, setSavingStatus] = useState(false);
+
+  async function loadInquiries() {
+    if (!supabase) return;
+    setLoading(true);
+    setLoadError("");
+    const { data, error } = await supabase
+      .from("sat_proposal_inquiries")
+      .select("id,full_name,email,phone,selected_package,package_price,care_interval,message,status,created_at")
+      .order("created_at", { ascending: false });
+    if (error) setLoadError("We couldn't load enquiries. Please refresh and try again.");
+    else setInquiries((data || []) as Inquiry[]);
+    setLoading(false);
+  }
+
+  async function verifyUser() {
+    if (!supabase) {
+      setChecking(false);
+      return;
+    }
+    const { data } = await supabase.auth.getUser();
+    const user = data.user;
+    const allowed = user?.email?.toLowerCase() === ADMIN_EMAIL && user.app_metadata?.role === "admin";
+    setAdmin(Boolean(allowed));
+    setChecking(false);
+    if (allowed) void loadInquiries();
+  }
+
+  useEffect(() => {
+    void verifyUser();
+    if (!supabase) return;
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user;
+      const allowed = user?.email?.toLowerCase() === ADMIN_EMAIL && user.app_metadata?.role === "admin";
+      setAdmin(Boolean(allowed));
+      setChecking(false);
+      if (allowed) window.setTimeout(() => void loadInquiries(), 0);
+      else setInquiries([]);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setLoggingIn(true);
+    setLoginError("");
+    const { data, error } = await supabase.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
+    if (error || !data.user || data.user.app_metadata?.role !== "admin") {
+      if (!error && data.user) await supabase.auth.signOut();
+      setLoginError(error?.message || "This account is not authorised for the admin dashboard.");
+      setLoggingIn(false);
+      return;
+    }
+    setPassword("");
+    setAdmin(true);
+    setLoggingIn(false);
+    await loadInquiries();
+  }
+
+  async function handleSignOut() {
+    if (supabase) await supabase.auth.signOut();
+    setAdmin(false);
+    setInquiries([]);
+    setSelected(null);
+  }
+
+  async function updateStatus(status: Inquiry["status"]) {
+    if (!supabase || !selected) return;
+    setSavingStatus(true);
+    setLoadError("");
+    const { error } = await supabase
+      .from("sat_proposal_inquiries")
+      .update({ status })
+      .eq("id", selected.id);
+    if (error) {
+      setLoadError("The status couldn't be updated. Please try again.");
+    } else {
+      setInquiries((current) => current.map((item) => item.id === selected.id ? { ...item, status } : item));
+      setSelected((current) => current ? { ...current, status } : current);
+    }
+    setSavingStatus(false);
+  }
+
+  const filtered = useMemo(() => inquiries.filter((item) => {
+    const matchesFilter = filter === "All" || item.status === filter;
+    const term = search.trim().toLowerCase();
+    const matchesSearch = !term || [item.full_name, item.email, item.phone || "", item.selected_package, item.care_interval].some((value) => value.toLowerCase().includes(term));
+    return matchesFilter && matchesSearch;
+  }), [inquiries, filter, search]);
+
+  const counts = useMemo(() => ({
+    total: inquiries.length,
+    fresh: inquiries.filter((item) => item.status === "New").length,
+    contacted: inquiries.filter((item) => item.status === "Contacted").length,
+    confirmed: inquiries.filter((item) => item.status === "Confirmed").length,
+  }), [inquiries]);
+
+  if (checking) return <main className="admin-screen"><div className="admin-loading"><span className="admin-spinner" /> Checking secure access…</div></main>;
+
+  if (!admin) return (
+    <main className="admin-screen admin-login-screen">
+      <a className="admin-back" href="/"><ArrowDownLeft size={15} /> Back to website</a>
+      <section className="admin-login-card">
+        <div className="admin-brand-mark">V<span>.</span></div>
+        <div className="admin-eyebrow"><ShieldCheck size={13} /> PRIVATE ADMIN AREA</div>
+        <h1>Welcome back.</h1>
+        <p className="admin-login-copy">Sign in to manage website enquiries and follow up with prospective clients.</p>
+        <form onSubmit={handleLogin} className="admin-login-form">
+          <label>Email address<input type="email" value={ADMIN_EMAIL} readOnly /></label>
+          <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required autoComplete="current-password" /></label>
+          {loginError && <p className="admin-error">{loginError}</p>}
+          <button className="admin-primary-button" type="submit" disabled={loggingIn}>{loggingIn ? "Signing in…" : "Sign in securely"} <ArrowUpRight size={16} /></button>
+        </form>
+        <p className="admin-security-note"><ShieldCheck size={13} /> Restricted to the authorised administrator account.</p>
+      </section>
+    </main>
+  );
+
+  return (
+    <main className="admin-screen">
+      <header className="admin-header">
+        <a className="admin-wordmark" href="/">VELTRIX<span>.</span><small>PROPOSAL CRM</small></a>
+        <div className="admin-header-right"><span className="admin-secure-label"><i /> SECURE ADMIN</span><button className="admin-logout" onClick={handleSignOut}><LogOut size={15} /> Sign out</button></div>
+      </header>
+      <div className="admin-content">
+        <div className="admin-page-heading">
+          <div><div className="admin-eyebrow">OVERVIEW / ENQUIRIES</div><h1>Your enquiries.</h1><p>Review new opportunities and keep every conversation moving.</p></div>
+          <button className="admin-refresh" onClick={() => void loadInquiries()} disabled={loading}><span className={loading ? "admin-refresh-icon spinning" : "admin-refresh-icon"}>↻</span> Refresh</button>
+        </div>
+
+        <section className="admin-stats">
+          <article className="admin-stat admin-stat-total"><span>TOTAL ENQUIRIES</span><strong>{counts.total}</strong><small>All submissions received</small></article>
+          <article className="admin-stat"><span>NEW</span><strong>{counts.fresh}</strong><small>Awaiting first response</small></article>
+          <article className="admin-stat"><span>CONTACTED</span><strong>{counts.contacted}</strong><small>Follow-up in progress</small></article>
+          <article className="admin-stat"><span>CONFIRMED</span><strong>{counts.confirmed}</strong><small>Converted opportunities</small></article>
+        </section>
+
+        <section className="admin-inbox">
+          <div className="admin-inbox-heading"><div><div className="admin-eyebrow"><Inbox size={13} /> INBOX</div><h2>All enquiries <span>{filtered.length}</span></h2></div><div className="admin-controls"><label className="admin-search"><Search size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search enquiries…" /></label><label className="admin-filter"><span className="sr-only">Filter by status</span><select value={filter} onChange={(event) => setFilter(event.target.value)}>{["All", ...STATUSES].map((status) => <option key={status}>{status}</option>)}</select><ChevronDown size={14}/></label></div></div>
+          {loadError && <p className="admin-error admin-load-error">{loadError}</p>}
+          {loading ? <div className="admin-empty"><span className="admin-spinner" /> Loading enquiries…</div> : filtered.length === 0 ? <div className="admin-empty"><Inbox size={27}/><strong>{inquiries.length ? "No matching enquiries" : "Your inbox is clear"}</strong><span>{inquiries.length ? "Try another search or status filter." : "New website enquiries will appear here automatically."}</span></div> : (
+            <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CONTACT</th><th>PACKAGE</th><th>CARE PLAN</th><th>RECEIVED</th><th>STATUS</th><th /></tr></thead><tbody>
+              {filtered.map((item) => <tr key={item.id} onClick={() => setSelected(item)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter") setSelected(item); }}>
+                <td><div className="admin-contact-name"><span className="admin-avatar">{item.full_name.trim().charAt(0).toUpperCase()}</span><span><strong>{item.full_name}</strong><small>{item.email}</small></span></div></td>
+                <td><strong className="admin-package-name">{item.selected_package}</strong><small className="admin-muted">EGP {item.package_price.toLocaleString("en-EG")}</small></td>
+                <td>{item.care_interval}</td><td className="admin-date">{formatDate(item.created_at)}</td>
+                <td><span className={"admin-status status-" + item.status.toLowerCase()}>{item.status}</span></td>
+                <td><ArrowUpRight size={16} className="admin-row-arrow"/></td>
+              </tr>)}
+            </tbody></table></div>
+          )}
+        </section>
+        <p className="admin-footnote"><ShieldCheck size={14}/> Enquiry details are private and visible only to your authorised admin account.</p>
+      </div>
+
+      {selected && <div className="admin-modal-backdrop" onClick={() => setSelected(null)}><section className="admin-detail-modal" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="admin-detail-title">
+        <div className="admin-detail-top"><div><div className="admin-eyebrow">ENQUIRY DETAILS</div><span className={"admin-status status-" + selected.status.toLowerCase()}>{selected.status}</span></div><button className="admin-close" onClick={() => setSelected(null)} aria-label="Close details"><X size={19}/></button></div>
+        <h2 id="admin-detail-title">{selected.full_name}</h2><p className="admin-detail-date">Received {formatDate(selected.created_at)}</p>
+        <div className="admin-detail-links"><a href={"mailto:" + selected.email}><Mail size={16}/>{selected.email}</a>{selected.phone && <a href={"tel:" + selected.phone}><Phone size={16}/>{selected.phone}</a>}</div>
+        <div className="admin-detail-grid"><div><span>WEBSITE PACKAGE</span><strong>{selected.selected_package}</strong><small>EGP {selected.package_price.toLocaleString("en-EG")} · one-time</small></div><div><span>CARE PLAN</span><strong>{selected.care_interval}</strong><small>Recurring support plan</small></div></div>
+        <div className="admin-message"><span><MessageSquare size={14}/> CLIENT MESSAGE</span><p>{selected.message || "No additional message was provided."}</p></div>
+        <label className="admin-status-control">UPDATE ENQUIRY STATUS<select value={selected.status} onChange={(event) => void updateStatus(event.target.value as Inquiry["status"])} disabled={savingStatus}>{STATUSES.map((status) => <option key={status}>{status}</option>)}</select>{savingStatus && <small>Saving status…</small>}</label>
+        <button className="admin-done-button" onClick={() => setSelected(null)}><Check size={16}/> Done</button>
+      </section></div>}
+    </main>
+  );
+}
