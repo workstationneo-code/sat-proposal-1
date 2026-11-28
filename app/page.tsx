@@ -296,7 +296,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="footer"><a className="brand footer-brand" href="#top"><span className="brand-mark">AK<span>.</span></span><span className="brand-copy"><strong>ABDULLAH KHALED</strong><small>SAT MATHEMATICS</small></span></a><p>Clarity in every concept. Confidence in every question.</p><div><span>DESIGNED & DEVELOPED BY</span><strong>VELTRIX<span>®</span></strong></div><small className="copyright">© {new Date().getFullYear()} Abdullah Khaled. All rights reserved.</small></footer>
+      <footer className="footer"><a className="brand footer-brand" href="#top"><span className="brand-mark">AK<span>.</span></span><span className="brand-copy"><strong>ABDULLAH KHALED</strong><small>SAT MATHEMATICS</small></span></a><p>Clarity in every concept. Confidence in every question.</p><div><span>DESIGNED & DEVELOPED BY</span><strong>VELTRIX<span>®</span></strong><a className="admin-footer-link" href="/admin">Admin Login</a></div><small className="copyright">© {new Date().getFullYear()} Abdullah Khaled. All rights reserved.</small></footer>
       </main>
     </>
   );
