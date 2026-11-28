@@ -80,7 +80,27 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
 export default function Home() {
   const [introVisible, setIntroVisible] = useState(true);
   const [introLeaving, setIntroLeaving] = useState(false);
+  const [introVisible, setIntroVisible] = useState(true);
+  const [introLeaving, setIntroLeaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIntroVisible(false);
+      return;
+    }
+    const leaveTimer = window.setTimeout(() => setIntroLeaving(true), 7600);
+    const finishTimer = window.setTimeout(() => setIntroVisible(false), 8500);
+    return () => {
+      window.clearTimeout(leaveTimer);
+      window.clearTimeout(finishTimer);
+    };
+  }, []);
+
+  const skipIntro = () => {
+    setIntroLeaving(true);
+    window.setTimeout(() => setIntroVisible(false), 650);
+  };
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -149,7 +169,37 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <>
+      {introVisible && (
+        <div className={introLeaving ? "cinematic-intro intro-leaving" : "cinematic-intro"} role="status" aria-label="Introducing Mr. Abdullah Khaled">
+          <div className="intro-grain" />
+          <div className="intro-grid" />
+          <div className="intro-topline">
+            <span className="intro-brand">AK<span>.</span></span>
+            <span className="intro-edition">SAT MATHEMATICS <i /> A PERSONAL LEARNING EXPERIENCE</span>
+            <button className="intro-skip" onClick={skipIntro}>SKIP INTRO <ArrowUpRight size={13} /></button>
+          </div>
+          <div className="intro-orbit intro-orbit-a" />
+          <div className="intro-orbit intro-orbit-b" />
+          <div className="intro-orbit intro-orbit-c" />
+          <div className="intro-math intro-math-one">∑</div>
+          <div className="intro-math intro-math-two">π</div>
+          <div className="intro-math intro-math-three">ƒ(x)</div>
+          <div className="intro-center">
+            <div className="intro-monogram"><span>A</span><span>K</span><i /></div>
+            <p className="intro-overline">A NEW WAY TO THINK ABOUT</p>
+            <h1>MR. ABDULLAH<br /><em>KHALED</em></h1>
+            <div className="intro-rule"><i /></div>
+            <p className="intro-tagline">MASTER SAT MATH.<br /><span>UNLOCK YOUR POTENTIAL.</span></p>
+          </div>
+          <div className="intro-bottomline">
+            <span>CLARITY IN EVERY CONCEPT</span>
+            <span className="intro-progress"><i /></span>
+            <span>01 — 04</span>
+          </div>
+        </div>
+      )}
+      <main>
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Abdullah Khaled home">
           <span className="brand-mark">AK<span>.</span></span>
@@ -257,6 +307,7 @@ export default function Home() {
       </section>
 
       <footer className="footer"><a className="brand footer-brand" href="#top"><span className="brand-mark">AK<span>.</span></span><span className="brand-copy"><strong>ABDULLAH KHALED</strong><small>SAT MATHEMATICS</small></span></a><p>Clarity in every concept. Confidence in every question.</p><div><span>DESIGNED & DEVELOPED BY</span><strong>VELTRIX<span>®</span></strong></div><small className="copyright">© {new Date().getFullYear()} Abdullah Khaled. All rights reserved.</small></footer>
-    </main>
+      </main>
+    </>
   );
 }
