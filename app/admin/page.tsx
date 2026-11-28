@@ -188,7 +188,7 @@ export default function AdminPage() {
     if (!supabase) return;
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       const user = session?.user;
-      const allowed = ADMIN_EMAILS.includes(user?.email?.toLowerCase() || "") && user.app_metadata?.role === "admin";
+      const allowed = Boolean(user && ADMIN_EMAILS.includes(user.email?.toLowerCase() || "") && user.app_metadata?.role === "admin");
       setAdmin(Boolean(allowed));
       setChecking(false);
       if (allowed) window.setTimeout(() => { void loadInquiries(); void loadChats(); }, 0);
