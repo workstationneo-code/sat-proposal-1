@@ -176,7 +176,7 @@ export default function AdminPage() {
     }
     const { data } = await supabase.auth.getUser();
     const user = data.user;
-    const allowed = ADMIN_EMAILS.includes(user?.email?.toLowerCase() || "") && user.app_metadata?.role === "admin";
+    const allowed = Boolean(user && ADMIN_EMAILS.includes(user.email?.toLowerCase() || "") && user.app_metadata?.role === "admin");
     setAdmin(Boolean(allowed));
     setChecking(false);
     if (allowed) { void loadInquiries(); void loadChats(); }
