@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
   ArrowDownLeft, ArrowUpRight, Check, ChevronDown, Clock3, Inbox,
-  LogOut, Mail, MessageSquare, Phone, Search, ShieldCheck, UserRound, X,
+  LogOut, Mail, MessageSquare, Phone, Search, ShieldCheck, UserRound, X, Send,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -18,6 +18,24 @@ type Inquiry = {
   care_interval: string;
   message: string | null;
   status: "New" | "Contacted" | "Confirmed" | "Closed";
+  created_at: string;
+};
+
+type ChatConversation = {
+  id: string;
+  owner_id: string;
+  visitor_name: string;
+  status: "open" | "resolved";
+  created_at: string;
+  last_message_at: string;
+};
+
+type ChatMessage = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  sender_role: "visitor" | "admin";
+  body: string;
   created_at: string;
 };
 
@@ -45,6 +63,13 @@ export default function AdminPage() {
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState<Inquiry | null>(null);
   const [savingStatus, setSavingStatus] = useState(false);
+  const [activeTab, setActiveTab] = useState<"enquiries" | "chat">("enquiries");
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [selectedChat, setSelectedChat] = useState<ChatConversation | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatDraft, setChatDraft] = useState("");
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatSending, setChatSending] = useState(false);
 
   async function loadInquiries() {
     if (!supabase) return;
@@ -59,6 +84,90 @@ export default function AdminPage() {
     setLoading(false);
   }
 
+  async function loadChats() {
+    if (!supabase) return;
+    setChatLoading(true);
+    const { data, error } = await supabase
+      .from("chat_conversations")
+      .select("id,owner_id,visitor_name,status,created_at,last_message_at")
+      .eq("subject", "sat-proposal")
+      .order("last_message_at", { ascending: false });
+    if (!error) {
+      const rows = (data || []) as ChatConversation[];
+      setConversations(rows);
+      setSelectedChat((current) => current ? rows.find((item) => item.id === current.id) || current : rows[0] || null);
+    }
+    setChatLoading(false);
+  }
+
+  async function loadChatMessages(conversationId: string) {
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from("chat_messages")
+      .select("id,conversation_id,sender_id,sender_role,body,created_at")
+      .eq("conversation_id", conversationId)
+      .order("created_at", { ascending: true });
+    if (!error) setChatMessages((data || []) as ChatMessage[]);
+  }
+
+  async function updateChatStatus(status: "open" | "resolved") {
+    if (!supabase || !selectedChat) return;
+    const { error } = await supabase.from("chat_conversations").update({ status }).eq("id", selectedChat.id);
+    if (!error) {
+      setConversations((current) => current.map((item) => item.id === selectedChat.id ? { ...item, status } : item));
+      setSelectedChat((current) => current ? { ...current, status } : current);
+    }
+  }
+
+  async function sendAdminChatMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !selectedChat || !chatDraft.trim() || chatSending) return;
+    setChatSending(true);
+    const { data: userData } = await supabase.auth.getUser();
+    const user = userData.user;
+    if (!user) {
+      setLoadError("Your admin session has expired. Please sign in again.");
+      setChatSending(false);
+      return;
+    }
+    const body = chatDraft.trim().slice(0, 2000);
+    const { error } = await supabase.from("chat_messages").insert({
+      conversation_id: selectedChat.id,
+      sender_id: user.id,
+      sender_role: "admin",
+      body,
+    });
+    if (error) {
+      setLoadError("Your chat reply couldn't be sent. Please try again.");
+    } else {
+      setChatDraft("");
+      await supabase.from("chat_conversations").update({ last_message_at: new Date().toISOString() }).eq("id", selectedChat.id);
+      await loadChatMessages(selectedChat.id);
+      await loadChats();
+    }
+    setChatSending(false);
+  }
+
+  useEffect(() => {
+    if (!admin || !supabase) return;
+    const channel = supabase
+      .channel("sat-proposal-admin-live-chat")
+      .on("postgres_changes", { event: "*", schema: "public", table: "chat_conversations", filter: "subject=eq.sat-proposal" }, () => {
+        void loadChats();
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, (payload) => {
+        const incoming = payload.new as ChatMessage;
+        void loadChats();
+        if (selectedChat?.id === incoming.conversation_id) void loadChatMessages(incoming.conversation_id);
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [admin, selectedChat?.id]);
+
+  useEffect(() => {
+    if (admin && selectedChat?.id) void loadChatMessages(selectedChat.id);
+  }, [admin, selectedChat?.id]);
+
   async function verifyUser() {
     if (!supabase) {
       setChecking(false);
@@ -69,7 +178,7 @@ export default function AdminPage() {
     const allowed = ADMIN_EMAILS.includes(user?.email?.toLowerCase() || "") && user.app_metadata?.role === "admin";
     setAdmin(Boolean(allowed));
     setChecking(false);
-    if (allowed) void loadInquiries();
+    if (allowed) { void loadInquiries(); void loadChats(); }
   }
 
   useEffect(() => {
@@ -80,7 +189,7 @@ export default function AdminPage() {
       const allowed = ADMIN_EMAILS.includes(user?.email?.toLowerCase() || "") && user.app_metadata?.role === "admin";
       setAdmin(Boolean(allowed));
       setChecking(false);
-      if (allowed) window.setTimeout(() => void loadInquiries(), 0);
+      if (allowed) window.setTimeout(() => { void loadInquiries(); void loadChats(); }, 0);
       else setInquiries([]);
     });
     return () => listener.subscription.unsubscribe();
@@ -102,6 +211,7 @@ export default function AdminPage() {
     setAdmin(true);
     setLoggingIn(false);
     await loadInquiries();
+    await loadChats();
   }
 
   async function handleSignOut() {
@@ -109,6 +219,9 @@ export default function AdminPage() {
     setAdmin(false);
     setInquiries([]);
     setSelected(null);
+    setConversations([]);
+    setSelectedChat(null);
+    setChatMessages([]);
   }
 
   async function updateStatus(status: Inquiry["status"]) {
@@ -175,6 +288,12 @@ export default function AdminPage() {
           <button className="admin-refresh" onClick={() => void loadInquiries()} disabled={loading}><span className={loading ? "admin-refresh-icon spinning" : "admin-refresh-icon"}>↻</span> Refresh</button>
         </div>
 
+        <nav className="admin-section-tabs" aria-label="Admin sections">
+          <button className={activeTab === "enquiries" ? "active" : ""} onClick={() => setActiveTab("enquiries")}><Inbox size={15}/> Enquiries</button>
+          <button className={activeTab === "chat" ? "active" : ""} onClick={() => setActiveTab("chat")}><MessageCircle size={15}/> Live chat <span>{conversations.filter((item) => item.status === "open").length}</span></button>
+        </nav>
+
+        {activeTab === "enquiries" && <>
         <section className="admin-stats">
           <article className="admin-stat admin-stat-total"><span>TOTAL ENQUIRIES</span><strong>{counts.total}</strong><small>All submissions received</small></article>
           <article className="admin-stat"><span>NEW</span><strong>{counts.fresh}</strong><small>Awaiting first response</small></article>
@@ -198,6 +317,28 @@ export default function AdminPage() {
           )}
         </section>
         <p className="admin-footnote"><ShieldCheck size={14}/> Enquiry details are private and visible only to your authorised admin account.</p>
+        </>}
+
+        {activeTab === "chat" && <section className="admin-chat-workspace">
+          <aside className="admin-chat-list">
+            <div className="admin-chat-list-heading"><div><div className="admin-eyebrow"><MessageCircle size={13}/> WEBSITE MESSAGES</div><h2>Conversations <span>{conversations.length}</span></h2></div><button onClick={() => void loadChats()} aria-label="Refresh conversations">↻</button></div>
+            {chatLoading && conversations.length === 0 ? <div className="admin-empty"><span className="admin-spinner"/> Loading chats…</div> : conversations.length === 0 ? <div className="admin-empty"><MessageCircle size={25}/><strong>No conversations yet</strong><span>Visitor messages will appear here.</span></div> : conversations.map((item) => (
+              <button key={item.id} className={"admin-chat-contact " + (selectedChat?.id === item.id ? "selected" : "")} onClick={() => setSelectedChat(item)}>
+                <span className="admin-chat-contact-avatar">{item.visitor_name.trim().charAt(0).toUpperCase()}</span>
+                <span className="admin-chat-contact-copy"><strong>{item.visitor_name}</strong><small>{formatDate(item.last_message_at)}</small><i className={item.status === "open" ? "is-open" : ""}>{item.status === "open" ? "Open" : "Resolved"}</i></span>
+              </button>
+            ))}
+          </aside>
+          <section className="admin-chat-detail">
+            {!selectedChat ? <div className="admin-empty"><MessageCircle size={28}/><strong>Select a conversation</strong><span>Choose a visitor on the left to read and reply.</span></div> : <>
+              <header className="admin-chat-detail-header"><div><span className="admin-chat-contact-avatar">{selectedChat.visitor_name.trim().charAt(0).toUpperCase()}</span><div><strong>{selectedChat.visitor_name}</strong><small>Started {formatDate(selectedChat.created_at)}</small></div></div><button className={selectedChat.status === "open" ? "admin-chat-resolve" : "admin-chat-reopen"} onClick={() => void updateChatStatus(selectedChat.status === "open" ? "resolved" : "open")}>{selectedChat.status === "open" ? "Mark resolved" : "Reopen chat"}</button></header>
+              <div className="admin-chat-thread">
+                {chatMessages.length === 0 ? <div className="admin-empty"><span>No messages yet. Send the first reply.</span></div> : chatMessages.map((message) => <div key={message.id} className={"admin-chat-message " + (message.sender_role === "admin" ? "sent" : "received")}><p>{message.body}</p><time>{formatDate(message.created_at)}</time></div>)}
+              </div>
+              {selectedChat.status === "open" ? <form className="admin-chat-reply" onSubmit={sendAdminChatMessage}><textarea value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} placeholder="Write your reply…" rows={2} maxLength={2000}/><button type="submit" disabled={chatSending || !chatDraft.trim()}><Send size={16}/>{chatSending ? "Sending…" : "Send reply"}</button></form> : <div className="admin-chat-closed-note">This conversation is resolved. Reopen it to send another reply.</div>}
+            </>}
+          </section>
+        </section>}
       </div>
 
       {selected && <div className="admin-modal-backdrop" onClick={() => setSelected(null)}><section className="admin-detail-modal" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="admin-detail-title">
