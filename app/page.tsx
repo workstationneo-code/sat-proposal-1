@@ -40,9 +40,9 @@ const packages = [
 ];
 
 const careOptions = [
-  { name: "Monthly Care", cadence: "Every month", price: "10,000", oldPrice: "15,000", detail: "Ongoing monthly support and care." },
-  { name: "Bi-monthly Care", cadence: "Every 2 months", price: null, oldPrice: null, detail: "A scheduled care cycle every two months." },
-  { name: "Quarterly Care", cadence: "Every 3 months", price: null, oldPrice: null, detail: "A scheduled care cycle every three months." },
+  { name: "Monthly Care", cadence: "Every month", price: "9,000", oldPrice: null, detail: "Ongoing monthly support and care." },
+  { name: "Bi-monthly Care", cadence: "Every 2 months", price: "17,000", oldPrice: null, detail: "A scheduled care cycle every two months." },
+  { name: "Quarterly Care", cadence: "Every 3 months", price: "24,000", oldPrice: null, detail: "A scheduled care cycle every three months." },
 ];
 
 const features = [
@@ -55,7 +55,7 @@ const features = [
 const faqs = [
   ["Is this platform only for SAT Math?", "Yes. The entire concept is focused on SAT Mathematics, from the course structure to practice and progress."],
   ["Are the website package prices one-time?", "Yes. Starter, Professional, and Elite are one-time website build payments. Care is a separate recurring service."],
-  ["What is included in the Care Package?", "Care is intended for ongoing website maintenance and support. The exact scope and pricing for the 2-month and 3-month options can be agreed together."],
+  ["What is included in the Care Package?", "Care includes ongoing website maintenance and support, with up to 4 hours of maintenance work per month. Unused hours do not roll over. New pages, major features, redesigns, and larger integrations are quoted separately."],
   ["Can the platform grow later?", "The proposed architecture is designed to allow additional lessons, practice content, student features, and teacher tools as the learning platform evolves."],
 ];
 
@@ -216,7 +216,7 @@ export default function Home() {
       <section className="care section-pad" id="care">
         <Reveal><div className="section-kicker"><span>05 / AFTER LAUNCH</span><i /></div><div className="care-heading"><div><h2>Good websites<br /><em>keep getting better.</em></h2></div><p>Keep your platform cared for after launch with a maintenance rhythm that fits the way you work. Care is a separate recurring service, not part of the one-time build fee.</p></div></Reveal>
         <div className="care-grid">{careOptions.map((care,i)=><Reveal key={care.name} delay={i*.08} className={i===0?"care-card care-card-featured":"care-card"}><div className="care-icon">{i===0?<Zap size={21}/>:i===1?<Clock3 size={21}/>:<ShieldCheck size={21}/>}</div><span className="care-cycle">{care.cadence.toUpperCase()}</span><h3>{care.name}</h3><p>{care.detail}</p><div className="care-price">{care.oldPrice&&<del>EGP {care.oldPrice}</del>}{care.price?<strong>EGP {care.price}</strong>:<strong className="quote-price">Request a quote</strong>}<small>{care.price?"Recurring · every month":"Recurring service"}</small></div><button className="care-select" onClick={()=>{setSelectedCare(care.cadence);scrollToContact();}}>Select this care plan <ArrowUpRight size={15}/></button></Reveal>)}</div>
-        <p className="care-note">The EGP 10,000 offer applies to Monthly Care (reduced from EGP 15,000). Pricing for the 2-month and 3-month options will be agreed separately.</p>
+        <p className="care-note">Every Care plan includes up to 4 hours of maintenance work per month, covering routine updates, minor content changes, bug fixes, and general website upkeep. Unused hours do not roll over. New pages, major features, redesigns, and substantial integrations are quoted separately. Monthly Care is EGP 9,000; Bi-monthly Care is EGP 17,000 per 2 months; Quarterly Care is EGP 24,000 per 3 months. Domain and hosting renewals and paid third-party services are billed separately unless agreed otherwise.</p>
       </section>
 
       <section className="process section-pad">
