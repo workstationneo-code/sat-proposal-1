@@ -21,7 +21,7 @@ type Inquiry = {
   created_at: string;
 };
 
-const ADMIN_EMAIL = "work.station.neo@gmail.com";
+const ADMIN_EMAILS = ["work.station.neo@gmail.com", "beshoy1959@icloud.com"];
 const STATUSES: Inquiry["status"][] = ["New", "Contacted", "Confirmed", "Closed"];
 
 function formatDate(value: string) {
@@ -34,6 +34,7 @@ function formatDate(value: string) {
 export default function AdminPage() {
   const [checking, setChecking] = useState(true);
   const [admin, setAdmin] = useState(false);
+  const [email, setEmail] = useState("work.station.neo@gmail.com");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
@@ -65,7 +66,7 @@ export default function AdminPage() {
     }
     const { data } = await supabase.auth.getUser();
     const user = data.user;
-    const allowed = user?.email?.toLowerCase() === ADMIN_EMAIL && user.app_metadata?.role === "admin";
+    const allowed = ADMIN_EMAILS.includes(user?.email?.toLowerCase() || "") && user.app_metadata?.role === "admin";
     setAdmin(Boolean(allowed));
     setChecking(false);
     if (allowed) void loadInquiries();
@@ -76,7 +77,7 @@ export default function AdminPage() {
     if (!supabase) return;
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       const user = session?.user;
-      const allowed = user?.email?.toLowerCase() === ADMIN_EMAIL && user.app_metadata?.role === "admin";
+      const allowed = ADMIN_EMAILS.includes(user?.email?.toLowerCase() || "") && user.app_metadata?.role === "admin";
       setAdmin(Boolean(allowed));
       setChecking(false);
       if (allowed) window.setTimeout(() => void loadInquiries(), 0);
@@ -90,7 +91,7 @@ export default function AdminPage() {
     if (!supabase) return;
     setLoggingIn(true);
     setLoginError("");
-    const { data, error } = await supabase.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error || !data.user || data.user.app_metadata?.role !== "admin") {
       if (!error && data.user) await supabase.auth.signOut();
       setLoginError(error?.message || "This account is not authorised for the admin dashboard.");
@@ -152,7 +153,7 @@ export default function AdminPage() {
         <h1>Welcome back.</h1>
         <p className="admin-login-copy">Sign in to manage website enquiries and follow up with prospective clients.</p>
         <form onSubmit={handleLogin} className="admin-login-form">
-          <label>Email address<input type="email" value={ADMIN_EMAIL} readOnly /></label>
+          <label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Enter your admin email" required autoComplete="username" /></label>
           <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required autoComplete="current-password" /></label>
           {loginError && <p className="admin-error">{loginError}</p>}
           <button className="admin-primary-button" type="submit" disabled={loggingIn}>{loggingIn ? "Signing in…" : "Sign in securely"} <ArrowUpRight size={16} /></button>
