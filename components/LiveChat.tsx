@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { MessageCircle, Send, X, ArrowUpRight, Headphones } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { visitorSupabase } from "@/lib/supabase";
 
 type ChatMessage = {
   id: string;
@@ -26,8 +26,8 @@ export default function LiveChat() {
   const [error, setError] = useState("");
 
   async function loadMessages(id: string) {
-    if (!supabase) return;
-    const { data, error: loadError } = await supabase
+    if (!visitorSupabase) return;
+    const { data, error: loadError } = await visitorSupabase
       .from("chat_messages")
       .select("id,conversation_id,sender_id,sender_role,body,created_at")
       .eq("conversation_id", id)
@@ -37,10 +37,10 @@ export default function LiveChat() {
   }
 
   useEffect(() => {
-    if (!open || !supabase) return;
+    if (!open || !visitorSupabase) return;
     let cancelled = false;
     async function restoreConversation() {
-      const { data: userData } = await supabase!.auth.getUser();
+      const { data: userData } = await visitorSupabase!.auth.getUser();
       const user = userData.user;
       if (!user || !user.is_anonymous) {
         if (user?.app_metadata?.role === "admin") {
@@ -53,7 +53,7 @@ export default function LiveChat() {
         setVisitorName(savedName);
         setNameInput(savedName);
       }
-      const { data } = await supabase!
+      const { data } = await visitorSupabase!
         .from("chat_conversations")
         .select("id,visitor_name,status")
         .eq("owner_id", user.id)
@@ -74,8 +74,8 @@ export default function LiveChat() {
   }, [open]);
 
   useEffect(() => {
-    if (!open || !conversationId || !supabase) return;
-    const channel = supabase
+    if (!open || !conversationId || !visitorSupabase) return;
+    const channel = visitorSupabase
       .channel("sat-proposal-visitor-" + conversationId)
       .on("postgres_changes", {
         event: "UPDATE",
@@ -96,20 +96,20 @@ export default function LiveChat() {
         setMessages((current) => current.some((item) => item.id === incoming.id) ? current : [...current, incoming]);
       })
       .subscribe();
-    return () => { void supabase!.removeChannel(channel); };
+    return () => { void visitorSupabase!.removeChannel(channel); };
   }, [open, conversationId]);
 
   async function startConversation(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase) return;
+    if (!visitorSupabase) return;
     const name = nameInput.trim().slice(0, 120);
     if (!name) return;
     setStarting(true);
     setError("");
-    let { data: userData } = await supabase.auth.getUser();
+    let { data: userData } = await visitorSupabase.auth.getUser();
     let user = userData.user;
     if (!user) {
-      const { data, error: authError } = await supabase.auth.signInAnonymously({
+      const { data, error: authError } = await visitorSupabase.auth.signInAnonymously({
         options: { data: { visitor_name: name } },
       });
       if (authError || !data.user) {
@@ -124,8 +124,8 @@ export default function LiveChat() {
       setStarting(false);
       return;
     }
-    await supabase.auth.updateUser({ data: { visitor_name: name } });
-    const { data: existing } = await supabase
+    await visitorSupabase.auth.updateUser({ data: { visitor_name: name } });
+    const { data: existing } = await visitorSupabase
       .from("chat_conversations")
       .select("id,visitor_name,status")
       .eq("owner_id", user.id)
@@ -137,7 +137,7 @@ export default function LiveChat() {
     let id = existing?.id as string | undefined;
     if (!id) {
       id = crypto.randomUUID();
-      const { error: createError } = await supabase.from("chat_conversations").insert({
+      const { error: createError } = await visitorSupabase.from("chat_conversations").insert({
         id,
         owner_id: user.id,
         visitor_name: name,
@@ -159,18 +159,18 @@ export default function LiveChat() {
 
   async function sendMessage(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || !conversationId || conversationStatus !== "open" || !draft.trim() || loading) return;
+    if (!visitorSupabase || !conversationId || conversationStatus !== "open" || !draft.trim() || loading) return;
     const body = draft.trim().slice(0, 2000);
     setLoading(true);
     setError("");
-    const { data: userData } = await supabase.auth.getUser();
+    const { data: userData } = await visitorSupabase.auth.getUser();
     const user = userData.user;
     if (!user) {
       setError("Your chat session expired. Please refresh the page and try again.");
       setLoading(false);
       return;
     }
-    const { data, error: sendError } = await supabase
+    const { data, error: sendError } = await visitorSupabase
       .from("chat_messages")
       .insert({
         conversation_id: conversationId,
@@ -185,7 +185,7 @@ export default function LiveChat() {
     } else {
       setMessages((current) => [...current, data as ChatMessage]);
       setDraft("");
-      await supabase.from("chat_conversations").update({ last_message_at: new Date().toISOString() }).eq("id", conversationId);
+      await visitorSupabase.from("chat_conversations").update({ last_message_at: new Date().toISOString() }).eq("id", conversationId);
     }
     setLoading(false);
   }
