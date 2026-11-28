@@ -220,10 +220,10 @@ export default function LiveChat() {
                   </div>
                 ))}
               </div>
-              <form className="sat-chat-compose" onSubmit={sendMessage}>
+              {conversationStatus === "open" ? <form className="sat-chat-compose" onSubmit={sendMessage}>
                 <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Write a message…" maxLength={2000} aria-label="Write a message" />
                 <button type="submit" disabled={loading || !draft.trim()} aria-label="Send message"><Send size={17} /></button>
-              </form>
+              </form> : <div className="sat-chat-closed"><span>This conversation has been closed.</span><button type="button" onClick={() => { setConversationId(null); setConversationStatus("open"); setMessages([]); }}>Start a new conversation</button></div>}
               {error && <p className="sat-chat-error sat-chat-send-error">{error}</p>}
             </>
           )}
