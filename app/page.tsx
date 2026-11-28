@@ -80,8 +80,6 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
 export default function Home() {
   const [introVisible, setIntroVisible] = useState(true);
   const [introLeaving, setIntroLeaving] = useState(false);
-  const [introVisible, setIntroVisible] = useState(true);
-  const [introLeaving, setIntroLeaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -102,23 +100,7 @@ export default function Home() {
     window.setTimeout(() => setIntroVisible(false), 650);
   };
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIntroVisible(false);
-      return;
-    }
-    const leaveTimer = window.setTimeout(() => setIntroLeaving(true), 7600);
-    const finishTimer = window.setTimeout(() => setIntroVisible(false), 8500);
-    return () => {
-      window.clearTimeout(leaveTimer);
-      window.clearTimeout(finishTimer);
-    };
-  }, []);
 
-  const skipIntro = () => {
-    setIntroLeaving(true);
-    window.setTimeout(() => setIntroVisible(false), 650);
-  };
   const [selectedPackage, setSelectedPackage] = useState("Professional");
   const [selectedCare, setSelectedCare] = useState("");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
