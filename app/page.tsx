@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { motion } from "framer-motion";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BookOpen, BrainCircuit, Check,
   ChevronDown, Clock3, Compass, GraduationCap, Layers3,
@@ -61,7 +60,21 @@ const faqs = [
 ];
 
 function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
-  return <motion.div className={className} initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.16 }} transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
+  const [visible, setVisible] = useState(false);
+  const elementRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = elementRef.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.12 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={elementRef} className={`reveal ${visible ? "is-visible" : ""} ${className}`} style={{ animationDelay: `${delay}s` }}>{children}</div>;
 }
 
 export default function Home() {
@@ -130,16 +143,16 @@ export default function Home() {
         <div className="hero-grid" />
         <div className="hero-glow" />
         <div className="hero-content">
-          <motion.div className="eyebrow light" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }}><span className="eyebrow-dot" /> A DIGITAL EXPERIENCE BY VELTRIX</motion.div>
-          <motion.h1 initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .25, duration: .8 }}>Welcome,<br /><em>Mr. Abdullah Khaled.</em></motion.h1>
-          <motion.p className="hero-lede" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .55 }}>Your teaching deserves a platform of its own. A focused SAT Math experience designed to turn ambitious students into confident problem-solvers.</motion.p>
+          <motion.div className="eyebrow light" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }}><span className="eyebrow-dot" /> A DIGITAL EXPERIENCE BY VELTRIX</div>
+          <motion.h1 initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .25, duration: .8 }}>Welcome,<br /><em>Mr. Abdullah Khaled.</em></h1>
+          <motion.p className="hero-lede" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .55 }}>Your teaching deserves a platform of its own. A focused SAT Math experience designed to turn ambitious students into confident problem-solvers.</p>
           <motion.div className="hero-actions" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .7 }}>
             <button className="button button-lime" onClick={() => scrollToContact()}>Explore the proposal <ArrowUpRight size={17} /></button>
             <a className="text-link light-link" href="#vision"><span className="play-icon"><Play size={12} fill="currentColor" /></span> Discover the vision</a>
-          </motion.div>
+          </div>
           <motion.div className="hero-meta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .95 }}>
             <span><b>01</b> PERSONAL BRAND</span><span><b>02</b> SAT MATH ONLY</span><span><b>03</b> BUILT TO GROW</span>
-          </motion.div>
+          </div>
         </div>
         <motion.div className="hero-art" initial={{ opacity: 0, scale: .8, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 1.2, delay: .25, ease: [0.16, 1, 0.3, 1] }}>
           <div className="orbit orbit-one" /><div className="orbit orbit-two" />
@@ -148,7 +161,7 @@ export default function Home() {
           <div className="math-card math-card-bottom"><span>PROBLEM SOLVING</span><strong>√ 144 = 12</strong><small>BUILD YOUR CONFIDENCE</small></div>
           <div className="floating-symbol symbol-a">π</div><div className="floating-symbol symbol-b">θ</div><div className="floating-symbol symbol-c">∫</div>
           <div className="art-caption"><span className="caption-line" /> THE POWER OF UNDERSTANDING</div>
-        </motion.div>
+        </div>
         <a href="#vision" className="scroll-cue"><span>SCROLL TO EXPLORE</span><ArrowDown size={15} /></a>
       </section>
 
