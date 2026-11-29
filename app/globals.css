@@ -724,3 +724,96 @@ html{scroll-behavior:smooth}
 .gabr-footer{display:flex;justify-content:space-between;gap:15px;padding:22px 7%;border-top:1px solid #dce1d8;font:7px var(--mono);letter-spacing:.7px;color:#89948b}.gabr-footer a{color:#536b37;font-weight:700}
 @media(max-width:800px){.gabr-hero-stamp{right:6%;width:125px;height:125px;opacity:.55}.gabr-demo-shell{grid-template-columns:1fr}.gabr-sidebar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px}.gabr-sidebar-brand,.gabr-sidebar-label,.gabr-sidebar-foot{display:none}.gabr-sidebar>button{justify-content:center;flex-direction:column;gap:5px;padding:10px 4px;font-size:8px;text-align:center}.gabr-sidebar>button svg:last-child{display:none}.gabr-panel{padding:18px 14px}.gabr-notice{margin:0 14px 15px}.gabr-workspace-heading{display:block}.gabr-workspace-heading>p{margin-top:15px}.gabr-workspace{padding:60px 5%}}
 @media(max-width:520px){.gabr-topbar{padding:0 4%;height:62px}.gabr-back,.gabr-reset{font-size:9px}.gabr-reset{padding:8px}.gabr-brand{gap:5px}.gabr-brand>span{font-size:22px}.gabr-brand b{font-size:7px}.gabr-brand small{font-size:6px}.gabr-hero{padding:58px 7%;min-height:365px}.gabr-hero-stamp{display:none}.gabr-hero h1{letter-spacing:-2.4px}.gabr-workspace-heading h2{font-size:34px}.gabr-dashboard-bar{padding:0 12px;font-size:6px}.gabr-panel{padding:16px 10px}.gabr-stat-grid{gap:6px}.gabr-stat-grid>div{padding:11px 8px}.gabr-stat-grid b{font-size:19px}.gabr-stat-grid small{font-size:6px}.gabr-stat-grid span{font-size:7px}.gabr-two-col{grid-template-columns:1fr}.gabr-content-card{padding:15px}.gabr-welcome-row h3{font-size:20px}.gabr-footer{flex-direction:column;align-items:flex-start}.gabr-disclaimer{text-align:left}}
+
+
+/* Gabr Academy demo — refined product-dashboard redesign */
+.gabr-demo{background:#f2f4ef;color:#172a31}
+.gabr-topbar{height:72px;padding:0 max(5%,calc((100% - 1440px)/2));background:#fbfcf8;border-bottom:1px solid #e4e9df;position:sticky;top:0;z-index:20}
+.gabr-brand>span,.gabr-sidebar-brand>span{width:34px;height:34px;border-radius:11px;background:#d9ed83;color:#152a32;display:grid;place-items:center;font:800 21px var(--display)}
+.gabr-brand>span span,.gabr-sidebar-brand>span span{color:#708d37}
+.gabr-brand{gap:10px}.gabr-brand b{font-size:9px;letter-spacing:1.5px}.gabr-brand small{color:#8a968c}
+.gabr-back,.gabr-reset{border-radius:9px}
+.gabr-reset{border:1px solid #e1e7dc;background:#fff;color:#506057}
+.gabr-hero{max-width:1440px;margin:0 auto;min-height:430px;padding:85px 9%;background:radial-gradient(ellipse at 82% 48%,#35515a 0%,#1a3440 35%,#102832 78%);border-radius:0 0 26px 26px;overflow:hidden}
+.gabr-hero:after{content:"";position:absolute;right:8%;top:12%;width:330px;height:330px;border:1px solid #d9ed8330;border-radius:50%;box-shadow:0 0 0 34px #d9ed8308,0 0 0 68px #d9ed8306}
+.gabr-hero-grid{opacity:.14;background-size:48px 48px;background-image:linear-gradient(to right,#dce9db 1px,transparent 1px),linear-gradient(to bottom,#dce9db 1px,transparent 1px)}
+.gabr-eyebrow{font-size:9px;letter-spacing:1.7px}.gabr-kicker{font-size:9px;color:#b3c5bb}
+.gabr-hero h1{font-size:clamp(48px,6.4vw,76px);line-height:1.03;letter-spacing:-4px}
+.gabr-hero-copy>p:last-of-type{font-size:14px;max-width:490px;color:#c0cdc7}
+.gabr-hero-link{border-radius:9px;padding:15px 19px;box-shadow:0 8px 24px #d9ed8320}
+.gabr-hero-stamp{right:15%;width:190px;height:190px;border-color:#d9ed8340;background:#ffffff08;backdrop-filter:blur(3px)}
+.gabr-workspace{max-width:1440px;margin:0 auto;padding:74px 6% 60px}
+.gabr-workspace-heading{align-items:center;margin-bottom:28px}
+.gabr-workspace-heading h2{font-size:clamp(34px,4vw,48px);letter-spacing:-2.5px}
+.gabr-workspace-heading>p{font-size:12px;max-width:390px}
+.gabr-demo-shell{grid-template-columns:245px minmax(0,1fr);border:1px solid #e0e7dc;border-radius:18px;overflow:hidden;box-shadow:0 28px 80px #18333b12;background:#f7f9f5}
+.gabr-sidebar{padding:25px 17px;background:linear-gradient(165deg,#183641,#102832 78%);gap:8px}
+.gabr-sidebar-brand{padding:0 8px 24px}.gabr-sidebar-brand b{font-size:9px;letter-spacing:1.3px}
+.gabr-sidebar-label{padding:13px 10px 8px;font-size:8px}
+.gabr-sidebar>button{border-radius:9px;padding:14px 12px;font-size:11px;transition:background .18s,color .18s}
+.gabr-sidebar>button:hover{background:#ffffff0d;color:#fff}
+.gabr-sidebar>button.active{background:#d9ed83;color:#19313a;box-shadow:0 6px 18px #071c2425}
+.gabr-sidebar-foot{font-size:8px;line-height:2.1}
+.gabr-dashboard{background:#f7f9f5}
+.gabr-dashboard-bar{height:58px;padding:0 30px;background:#fff;font-size:8px}
+.gabr-demo-live{padding:7px 10px;border-radius:20px;background:#f0f5e7;color:#70863d;font-size:7px}
+.gabr-panel{padding:32px;max-width:1180px}
+.gabr-welcome-row{margin-bottom:27px}
+.gabr-welcome-row small,.gabr-stat-grid small,.gabr-card-label{font-size:8px;letter-spacing:1.2px}
+.gabr-welcome-row h3{font-size:29px;letter-spacing:-1.3px;margin:10px 0 6px}
+.gabr-welcome-row p{font-size:12px}
+.gabr-avatar{width:48px;height:48px;border-radius:15px;background:#eaf1d8;color:#718a36}
+.gabr-stat-grid{gap:13px;margin-bottom:26px}
+.gabr-stat-grid>div{border:1px solid #e6ebe2;border-radius:12px;padding:19px;background:linear-gradient(145deg,#fff,#fbfcf9);box-shadow:0 4px 16px #203a3510}
+.gabr-stat-grid b{font-size:29px;letter-spacing:-1px}
+.gabr-stat-grid span{font-size:9px}
+.gabr-tabs{gap:8px;border-bottom-color:#e5eae1}
+.gabr-tabs button{padding:13px 17px;font-size:10px;border-radius:8px 8px 0 0}
+.gabr-tabs button.active{background:#eef4e3;border-bottom:2px solid #9dbb4c;color:#354a2c}
+.gabr-content-card{border:1px solid #e6ebe2;border-radius:13px;padding:23px;box-shadow:0 4px 18px #203a3508}
+.gabr-content-title h4,.gabr-content-card h4{font-size:18px}
+.gabr-content-title p{font-size:11px}
+.gabr-content-icon{border-radius:12px;width:62px;height:62px}
+.gabr-reading{border:0;border-radius:10px;background:#f4f6ef;padding:20px}
+.gabr-reading p{font-size:13px;line-height:1.9}
+.gabr-action-row button,.gabr-primary{border-radius:8px;padding:13px 17px;font-size:10px;transition:transform .18s,background .18s}
+.gabr-action-row button:hover,.gabr-primary:not(:disabled):hover{transform:translateY(-1px);background:#284550}
+.gabr-question{font-size:21px}
+.gabr-options button{border-radius:9px;padding:14px;font-size:11px;transition:border .15s,background .15s}
+.gabr-options button:hover:not(:disabled){border-color:#9bb64c;background:#f4f7ec}
+.gabr-feedback{border-radius:9px;padding:17px}
+.gabr-two-col{gap:15px}
+.gabr-content-card input:not([type=checkbox]),.gabr-content-card select,.gabr-content-card textarea{border-radius:8px;padding:12px;font-size:11px}
+.gabr-list-row{font-size:10px;padding:14px 0}
+.gabr-list-row small{font-size:9px}
+.gabr-status{border-radius:20px;padding:6px 10px}
+.gabr-task{padding:15px 0!important}
+.gabr-notice{border-radius:10px;margin:0 32px 22px}
+.gabr-disclaimer{font-size:8px;max-width:1440px;margin:15px auto 0;padding:0 6%}
+.gabr-footer{max-width:1440px;margin:0 auto;padding:24px 6%;font-size:8px}
+@media(max-width:800px){
+ .gabr-hero{border-radius:0 0 20px 20px;padding:65px 7%;min-height:390px}
+ .gabr-hero-stamp{right:7%;width:125px;height:125px}
+ .gabr-demo-shell{grid-template-columns:1fr;border-radius:14px}
+ .gabr-sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px;gap:7px}
+ .gabr-sidebar>button{border-radius:8px}
+ .gabr-dashboard-bar{padding:0 18px}
+ .gabr-panel{padding:22px 18px}
+ .gabr-notice{margin:0 18px 18px}
+}
+@media(max-width:520px){
+ .gabr-topbar{height:62px;padding:0 4%}
+ .gabr-hero{padding:55px 7%;min-height:370px}
+ .gabr-hero h1{font-size:47px;letter-spacing:-2.8px}
+ .gabr-hero-copy>p:last-of-type{font-size:12px}
+ .gabr-hero-stamp{display:none}
+ .gabr-workspace{padding:50px 4%}
+ .gabr-workspace-heading h2{font-size:35px}
+ .gabr-dashboard-bar{padding:0 12px}
+ .gabr-panel{padding:16px 11px}
+ .gabr-stat-grid>div{border-radius:9px;padding:12px 9px}
+ .gabr-stat-grid b{font-size:21px}
+ .gabr-content-card{padding:16px;border-radius:10px}
+ .gabr-welcome-row h3{font-size:22px}
+ .gabr-notice{margin:0 11px 13px}
+}
