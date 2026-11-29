@@ -883,7 +883,7 @@ html{scroll-behavior:smooth}
 
 /* Prominent full-platform demo invitation on the Gabr proposal */
 .wael-full-demo-cta{
-  position:relative;display:flex;align-items:center;justify-content:space-between;gap:30px;
+  position:relative;display:flex;align-items:flex-start;flex-direction:column;justify-content:flex-start;gap:24px;
   margin:30px 0 34px;padding:clamp(25px,4vw,46px);
   overflow:hidden;border:1px solid #dce8a7;border-radius:18px;
   background:radial-gradient(ellipse at 85% 10%,#e8f3bd 0%,transparent 48%),linear-gradient(115deg,#f5f8e9 0%,#edf2dc 52%,#f9faef 100%);
