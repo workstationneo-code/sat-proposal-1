@@ -35,9 +35,9 @@ export default function WaelProposal() {
       <div className="wael-hero-grid"/><div className="wael-hero-glow"/>
       <div className="wael-hero-copy">
         <div className="wael-kicker"><i/> A PERSONAL PROPOSAL BY VELTRIX</div>
-        <p className="wael-overline">WELCOME TO YOUR NEXT CHAPTER</p>
+        <p className="wael-overline">A PERSONAL WELCOME FOR MR. WAEL</p>
         <h1>Welcome,<br/><em>Mr. Wael.</em></h1>
-        <p className="wael-lede">A digital home for Gabr Academy — designed to make SAT English learning clearer, more engaging, and easier to navigate for every student.</p>
+        <p className="wael-lede">Mr. Wael, welcome. This proposal has been prepared especially for you and Gabr Academy — with a vision for a distinctive digital home that makes SAT English learning clearer, more engaging, and more inspiring for every student.</p>
         <div className="wael-hero-actions"><a className="wael-button" href="#wael-vision">Explore the proposal <ArrowUpRight size={16}/></a><a className="wael-text-link" href="#wael-learning"><span>↓</span> Discover the experience</a></div>
         <div className="wael-hero-meta"><span><b>01</b> GABR ACADEMY</span><span><b>02</b> SAT ENGLISH</span><span><b>03</b> BUILT TO GROW</span></div>
       </div>
