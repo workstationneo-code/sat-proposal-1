@@ -10,6 +10,8 @@ import { supabase } from "@/lib/supabase";
 
 type Inquiry = {
   id: string;
+  source_table: "leads" | "sat_proposal_inquiries";
+  source_site: string;
   full_name: string;
   email: string;
   phone: string | null;
@@ -17,7 +19,7 @@ type Inquiry = {
   package_price: number;
   care_interval: string;
   message: string | null;
-  status: "New" | "Contacted" | "Confirmed" | "Closed";
+  status: "New" | "Contacted" | "Confirmed" | "Closed" | "Negotiating" | "Completed";
   created_at: string;
 };
 
@@ -40,7 +42,7 @@ type ChatMessage = {
 };
 
 const ADMIN_EMAILS = ["work.station.neo@gmail.com", "beshoy1959@icloud.com"];
-const STATUSES: Inquiry["status"][] = ["New", "Contacted", "Confirmed", "Closed"];
+const STATUSES: Inquiry["status"][] = ["New", "Contacted", "Negotiating", "Confirmed", "Completed", "Closed"];
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-EG", {
@@ -75,12 +77,38 @@ export default function AdminPage() {
     if (!supabase) return;
     setLoading(true);
     setLoadError("");
-    const { data, error } = await supabase
-      .from("sat_proposal_inquiries")
-      .select("id,full_name,email,phone,selected_package,package_price,care_interval,message,status,created_at")
-      .order("created_at", { ascending: false });
-    if (error) setLoadError("We couldn't load enquiries. Please refresh and try again.");
-    else setInquiries((data || []) as Inquiry[]);
+    const [satResult, leadResult] = await Promise.all([
+      supabase.from("sat_proposal_inquiries")
+        .select("id,full_name,email,phone,selected_package,package_price,care_interval,message,status,created_at,source_site")
+        .order("created_at", { ascending: false }),
+      supabase.from("leads")
+        .select("id,name,email,whatsapp,package_name,development_price,care_plan,message,status,created_at,source_site,service_type,project_price,concept_name")
+        .order("created_at", { ascending: false }),
+    ]);
+    if (satResult.error || leadResult.error) {
+      setLoadError("We couldn't load all website enquiries. Please refresh and try again.");
+    } else {
+      const satRows = (satResult.data || []).map((row) => ({
+        ...row,
+        source_table: "sat_proposal_inquiries" as const,
+        source_site: row.source_site || "SAT Proposal",
+      }));
+      const leadRows = (leadResult.data || []).map((row) => ({
+        id: row.id,
+        full_name: row.name,
+        email: row.email,
+        phone: row.whatsapp,
+        selected_package: row.package_name || row.service_type || "Website enquiry",
+        package_price: Number(String(row.project_price ?? row.development_price ?? "0").replace(/[^0-9.]/g, "")) || 0,
+        care_interval: row.care_plan || "Not selected",
+        message: [row.concept_name ? `Project: ${row.concept_name}` : "", row.message || ""].filter(Boolean).join("\n") || null,
+        status: row.status,
+        created_at: row.created_at,
+        source_table: "leads" as const,
+        source_site: row.source_site || "Veltrix / General website",
+      }));
+      setInquiries([...satRows, ...leadRows].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()) as Inquiry[]);
+    }
     setLoading(false);
   }
 
@@ -231,7 +259,7 @@ export default function AdminPage() {
     setSavingStatus(true);
     setLoadError("");
     const { error } = await supabase
-      .from("sat_proposal_inquiries")
+      .from(selected.source_table)
       .update({ status })
       .eq("id", selected.id);
     if (error) {
@@ -246,7 +274,7 @@ export default function AdminPage() {
   const filtered = useMemo(() => inquiries.filter((item) => {
     const matchesFilter = filter === "All" || item.status === filter;
     const term = search.trim().toLowerCase();
-    const matchesSearch = !term || [item.full_name, item.email, item.phone || "", item.selected_package, item.care_interval].some((value) => value.toLowerCase().includes(term));
+    const matchesSearch = !term || [item.full_name, item.email, item.phone || "", item.selected_package, item.care_interval, item.source_site].some((value) => value.toLowerCase().includes(term));
     return matchesFilter && matchesSearch;
   }), [inquiries, filter, search]);
 
@@ -307,9 +335,10 @@ export default function AdminPage() {
           <div className="admin-inbox-heading"><div><div className="admin-eyebrow"><Inbox size={13} /> INBOX</div><h2>All enquiries <span>{filtered.length}</span></h2></div><div className="admin-controls"><label className="admin-search"><Search size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search enquiries…" /></label><label className="admin-filter"><span className="sr-only">Filter by status</span><select value={filter} onChange={(event) => setFilter(event.target.value)}>{["All", ...STATUSES].map((status) => <option key={status}>{status}</option>)}</select><ChevronDown size={14}/></label></div></div>
           {loadError && <p className="admin-error admin-load-error">{loadError}</p>}
           {loading ? <div className="admin-empty"><span className="admin-spinner" /> Loading enquiries…</div> : filtered.length === 0 ? <div className="admin-empty"><Inbox size={27}/><strong>{inquiries.length ? "No matching enquiries" : "Your inbox is clear"}</strong><span>{inquiries.length ? "Try another search or status filter." : "New website enquiries will appear here automatically."}</span></div> : (
-            <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CONTACT</th><th>PACKAGE</th><th>CARE PLAN</th><th>RECEIVED</th><th>STATUS</th><th /></tr></thead><tbody>
+            <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CONTACT</th><th>WEBSITE</th><th>PACKAGE</th><th>CARE PLAN</th><th>RECEIVED</th><th>STATUS</th><th /></tr></thead><tbody>
               {filtered.map((item) => <tr key={item.id} onClick={() => setSelected(item)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter") setSelected(item); }}>
                 <td><div className="admin-contact-name"><span className="admin-avatar">{item.full_name.trim().charAt(0).toUpperCase()}</span><span><strong>{item.full_name}</strong><small>{item.email}</small></span></div></td>
+                <td><span className="admin-package-name">{item.source_site}</span></td>
                 <td><strong className="admin-package-name">{item.selected_package}</strong><small className="admin-muted">EGP {item.package_price.toLocaleString("en-EG")}</small></td>
                 <td>{item.care_interval}</td><td className="admin-date">{formatDate(item.created_at)}</td>
                 <td><span className={"admin-status status-" + item.status.toLowerCase()}>{item.status}</span></td>
@@ -345,11 +374,11 @@ export default function AdminPage() {
 
       {selected && <div className="admin-modal-backdrop" onClick={() => setSelected(null)}><section className="admin-detail-modal" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="admin-detail-title">
         <div className="admin-detail-top"><div><div className="admin-eyebrow">ENQUIRY DETAILS</div><span className={"admin-status status-" + selected.status.toLowerCase()}>{selected.status}</span></div><button className="admin-close" onClick={() => setSelected(null)} aria-label="Close details"><X size={19}/></button></div>
-        <h2 id="admin-detail-title">{selected.full_name}</h2><p className="admin-detail-date">Received {formatDate(selected.created_at)}</p>
+        <h2 id="admin-detail-title">{selected.full_name}</h2><p className="admin-detail-date">Received {formatDate(selected.created_at)} · {selected.source_site}</p>
         <div className="admin-detail-links"><a href={"mailto:" + selected.email}><Mail size={16}/>{selected.email}</a>{selected.phone && <a href={"tel:" + selected.phone}><Phone size={16}/>{selected.phone}</a>}</div>
         <div className="admin-detail-grid"><div><span>WEBSITE PACKAGE</span><strong>{selected.selected_package}</strong><small>EGP {selected.package_price.toLocaleString("en-EG")} · one-time</small></div><div><span>CARE PLAN</span><strong>{selected.care_interval}</strong><small>Recurring support plan</small></div></div>
         <div className="admin-message"><span><MessageSquare size={14}/> CLIENT MESSAGE</span><p>{selected.message || "No additional message was provided."}</p></div>
-        <label className="admin-status-control">UPDATE ENQUIRY STATUS<select value={selected.status} onChange={(event) => void updateStatus(event.target.value as Inquiry["status"])} disabled={savingStatus}>{STATUSES.map((status) => <option key={status}>{status}</option>)}</select>{savingStatus && <small>Saving status…</small>}</label>
+        <label className="admin-status-control">UPDATE ENQUIRY STATUS<select value={selected.status} onChange={(event) => void updateStatus(event.target.value as Inquiry["status"])} disabled={savingStatus}>{(selected.source_table === "leads" ? ["New", "Contacted", "Negotiating", "Confirmed", "Completed"] : ["New", "Contacted", "Confirmed", "Closed"]).map((status) => <option key={status}>{status}</option>)}</select>{savingStatus && <small>Saving status…</small>}</label>
         <button className="admin-done-button" onClick={() => setSelected(null)}><Check size={16}/> Done</button>
       </section></div>}
     </main>
