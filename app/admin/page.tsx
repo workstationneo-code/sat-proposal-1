@@ -82,7 +82,7 @@ export default function AdminPage() {
         .select("id,full_name,email,phone,selected_package,package_price,care_interval,message,status,created_at,source_site")
         .order("created_at", { ascending: false }),
       supabase.from("leads")
-        .select("id,name,email,whatsapp,package_name,development_price,care_plan,message,status,created_at,source_site,service_type,project_price,concept_name")
+        .select("id,name,email,whatsapp,package_name,development_price,care_plan,care_price,message,status,created_at,source_site,service_type,project_price,concept_name")
         .order("created_at", { ascending: false }),
     ]);
     if (satResult.error || leadResult.error) {
@@ -98,9 +98,9 @@ export default function AdminPage() {
         full_name: row.name,
         email: row.email,
         phone: row.whatsapp,
-        selected_package: row.package_name || row.service_type || "Website enquiry",
+        selected_package: row.concept_name || row.service_type || row.package_name || "Website enquiry",
         package_price: Number(String(row.project_price ?? row.development_price ?? "0").replace(/[^0-9.]/g, "")) || 0,
-        care_interval: row.care_plan || "Not selected",
+        care_interval: row.care_plan && row.care_plan !== "Not selected" ? `${row.care_plan}${row.care_price ? ` · ${Number(row.care_price).toLocaleString("en-EG")} EGP/month` : ""}` : "Not selected",
         message: [row.concept_name ? `Project: ${row.concept_name}` : "", row.message || ""].filter(Boolean).join("\n") || null,
         status: row.status,
         created_at: row.created_at,
