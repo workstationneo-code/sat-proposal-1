@@ -898,8 +898,8 @@ html{scroll-behavior:smooth}
 .wael-full-demo-copy p{max-width:480px;margin:0;color:#68766b;font-size:12px;line-height:1.75}
 .wael-full-demo-roles{display:flex;flex-wrap:wrap;gap:7px;margin-top:19px}
 .wael-full-demo-roles span{padding:7px 10px;border:1px solid #d8e2bc;border-radius:30px;background:#ffffffa8;color:#657b35;font:8px var(--mono);letter-spacing:.8px}
-.wael-full-demo-button{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:15px;flex-shrink:0;padding:17px 21px;border:1px solid #172f39;border-radius:9px;background:#172f39;color:#fff;text-decoration:none;font-size:11px;font-weight:800;box-shadow:0 10px 25px #172f3926;transition:transform .2s,background .2s,box-shadow .2s}
-.wael-full-demo-button:hover{transform:translateY(-3px);background:#284651;box-shadow:0 15px 30px #172f3930}
+.wael-full-demo-button{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:15px;flex-shrink:0;padding:17px 21px;border:1px solid #d5e2a9;border-radius:9px;background:#e5efc5;color:#30451f;text-decoration:none;font-size:11px;font-weight:800;box-shadow:0 8px 20px #71873518;transition:transform .2s,background .2s,box-shadow .2s}
+.wael-full-demo-button:hover{transform:translateY(-3px);background:#d9e8ad;box-shadow:0 13px 25px #71873524}
 @media(max-width:700px){
  .wael-full-demo-cta{align-items:flex-start;flex-direction:column;gap:22px;margin:22px 0 27px;padding:25px 21px}
  .wael-full-demo-cta:after{right:4%;top:25%;font-size:125px}
