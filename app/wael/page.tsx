@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { supabase } from "@/lib/supabase";
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, GraduationCap, Menu, MessageCircle, PenLine, Target, X, Zap, Clock3, Trophy, ChevronRight, RotateCcw } from "lucide-react";
 
 const packages = [
@@ -48,9 +50,69 @@ export default function WaelProposal() {
   };
   const [selected, setSelected] = useState("Professional");
   const [selectedCare, setSelectedCare] = useState("Monthly Care");
-  const [sent, setSent] = useState(false);
+  const [submitState, setSubmitState] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [submitMessage, setSubmitMessage] = useState("");
   const chosen = packages.find((item) => item.name === selected)!;
-  const mailBody = encodeURIComponent("Hello, I would like to discuss the Gabr Academy SAT English website proposal.\n\nPackage: " + selected + " (EGP " + chosen.price + ")\nCare plan: " + selectedCare + "\n\nMy name: ");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || submitState === "loading") {
+      if (!supabase) {
+        setSubmitState("error");
+        setSubmitMessage("The enquiry form is temporarily unavailable. Please try again later.");
+      }
+      return;
+    }
+
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") || "").trim();
+    const email = String(form.get("email") || "").trim();
+    const whatsapp = String(form.get("whatsapp") || "").trim();
+    const visitorMessage = String(form.get("message") || "").trim();
+
+    if (!name || !email) {
+      setSubmitState("error");
+      setSubmitMessage("Please enter your name and email address.");
+      return;
+    }
+
+    setSubmitState("loading");
+    setSubmitMessage("");
+    const carePrice = Number(care.find((item) => item.name === selectedCare)?.price.replaceAll(",", "") || 0);
+    const message = [
+      "Gabr Academy — SAT English Website Proposal",
+      "Website package: " + selected + " (EGP " + chosen.price + ")",
+      "Care plan: " + selectedCare + " (EGP " + carePrice.toLocaleString("en-EG") + ")",
+      visitorMessage ? "Message: " + visitorMessage : "",
+    ].filter(Boolean).join("\\n");
+
+    const { error } = await supabase.from("leads").insert({
+      name,
+      email,
+      whatsapp: whatsapp || null,
+      package_name: selected,
+      development_price: "EGP " + chosen.price,
+      project_price: Number(chosen.price.replaceAll(",", "")),
+      care_plan: selectedCare,
+      care_price: carePrice,
+      service_type: "Website proposal",
+      concept_name: "Gabr Academy — SAT English",
+      source_site: "Gabr Academy",
+      message,
+      status: "New",
+    });
+
+    if (error) {
+      console.error("Gabr Academy enquiry submission failed:", error);
+      setSubmitState("error");
+      setSubmitMessage("We couldn't send your enquiry. Please try again in a moment.");
+      return;
+    }
+
+    setSubmitState("success");
+    setSubmitMessage("Your enquiry has been sent successfully. The Veltrix team will be in touch soon.");
+    event.currentTarget.reset();
+  }
   return <main className="wael-site">
     {introVisible && (
       <div className={introLeaving ? "cinematic-intro intro-leaving" : "cinematic-intro"} role="status" aria-label="Welcoming Mr. Wael to Gabr Academy">
@@ -188,6 +250,6 @@ export default function WaelProposal() {
     <section className="wael-section wael-paper wael-process">
       <div className="wael-section-kicker"><i/> HOW WE BRING IT TO LIFE</div><h2>A thoughtful process.<br/><em>A confident launch.</em></h2><div className="wael-steps"><div><b>01</b><h3>Discover</h3><p>Understand Gabr Academy, its students, teaching style, and goals.</p></div><div><b>02</b><h3>Design</h3><p>Shape the visual identity and student journey around the academy.</p></div><div><b>03</b><h3>Build</h3><p>Develop the responsive website and the agreed learning features.</p></div><div><b>04</b><h3>Launch & care</h3><p>Review, launch, and keep the experience maintained through Care.</p></div></div>
     </section>
-    <section className="wael-contact" id="wael-contact"><div className="wael-section-kicker light"><i/> THE NEXT STEP</div><div className="wael-contact-grid"><div><h2>Let’s build<br/>something <em>meaningful.</em></h2><p>Choose your preferred website package and Care plan, then send an enquiry to start the conversation.</p><div className="wael-contact-detail"><MessageCircle size={17}/> A direct conversation. A clear plan. A better digital home for Gabr Academy.</div></div><div className="wael-enquiry"><small>YOUR PROPOSAL SUMMARY</small><label>WEBSITE PACKAGE</label><div className="wael-choice-row">{packages.map(item => <button key={item.name} className={selected === item.name ? "active" : ""} onClick={() => setSelected(item.name)}>{item.name}<b>EGP {item.price}</b></button>)}</div><label>MANDATORY CARE PLAN</label><div className="wael-selected-care">{selectedCare} · EGP {care.find(x => x.name === selectedCare)?.price}</div><div className="wael-summary-total"><span>Selected website package</span><b>EGP {chosen.price}</b></div><a className="wael-send" href={"mailto:work.station.neo@gmail.com?subject="+encodeURIComponent("Gabr Academy — SAT English Website Proposal")+"&body="+mailBody} onClick={() => setSent(true)}>Send proposal enquiry <ArrowUpRight size={16}/></a><p>{sent ? "Your email app should open with the proposal details ready." : "Your email app will open with your selected options pre-filled."}</p></div></div><footer className="wael-footer"><a href="#wael-top" className="wael-brand"><span className="wael-mark">G<span>.</span></span><span><b>GABR ACADEMY</b><small>SAT ENGLISH</small></span></a><span>PREPARED WITH CARE BY VELTRIX®</span><span>© 2026</span></footer></section>
+    <section className="wael-contact" id="wael-contact"><div className="wael-section-kicker light"><i/> THE NEXT STEP</div><div className="wael-contact-grid"><div><h2>Let’s build<br/>something <em>meaningful.</em></h2><p>Choose your preferred website package and Care plan, then send an enquiry to start the conversation.</p><div className="wael-contact-detail"><MessageCircle size={17}/> A direct conversation. A clear plan. A better digital home for Gabr Academy.</div></div><form className="wael-enquiry" onSubmit={handleSubmit}><small>YOUR PROPOSAL SUMMARY</small><label>WEBSITE PACKAGE</label><div className="wael-choice-row">{packages.map(item => <button type="button" key={item.name} className={selected === item.name ? "active" : ""} onClick={() => setSelected(item.name)}>{item.name}<b>EGP {item.price}</b></button>)}</div><label>MANDATORY CARE PLAN</label><div className="wael-selected-care">{selectedCare} · EGP {care.find(x => x.name === selectedCare)?.price}</div><div className="wael-summary-total"><span>Selected website package</span><b>EGP {chosen.price}</b></div><div className="wael-enquiry-fields" style={{display:"grid",gap:12,marginTop:22}}><label style={{display:"grid",gap:6}}>YOUR NAME<input name="name" type="text" placeholder="Enter your name" required autoComplete="name" style={{width:"100%",padding:"13px 14px",border:"1px solid rgba(255,255,255,.2)",background:"rgba(255,255,255,.06)",color:"inherit",font:"inherit"}}/></label><label style={{display:"grid",gap:6}}>EMAIL ADDRESS<input name="email" type="email" placeholder="you@example.com" required autoComplete="email" style={{width:"100%",padding:"13px 14px",border:"1px solid rgba(255,255,255,.2)",background:"rgba(255,255,255,.06)",color:"inherit",font:"inherit"}}/></label><label style={{display:"grid",gap:6}}>WHATSAPP / PHONE <span style={{fontSize:11,opacity:.65}}>OPTIONAL</span><input name="whatsapp" type="tel" placeholder="Your phone number" autoComplete="tel" style={{width:"100%",padding:"13px 14px",border:"1px solid rgba(255,255,255,.2)",background:"rgba(255,255,255,.06)",color:"inherit",font:"inherit"}}/></label><label style={{display:"grid",gap:6}}>MESSAGE <span style={{fontSize:11,opacity:.65}}>OPTIONAL</span><textarea name="message" rows={3} placeholder="Tell us a little about what you need..." style={{width:"100%",padding:"13px 14px",border:"1px solid rgba(255,255,255,.2)",background:"rgba(255,255,255,.06)",color:"inherit",font:"inherit",resize:"vertical"}}/></label></div><button className="wael-send" type="submit" disabled={submitState === "loading"}>{submitState === "loading" ? "Sending enquiry…" : "Send proposal enquiry"} <ArrowUpRight size={16}/></button><p role="status" aria-live="polite">{submitMessage || "Your enquiry will be sent directly to the Veltrix admin inbox."}</p></form></div><footer className="wael-footer"><a href="#wael-top" className="wael-brand"><span className="wael-mark">G<span>.</span></span><span><b>GABR ACADEMY</b><small>SAT ENGLISH</small></span></a><span>PREPARED WITH CARE BY VELTRIX®</span><span>© 2026</span></footer></section>
   </main>;
 }
