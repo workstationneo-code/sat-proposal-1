@@ -159,7 +159,6 @@ export default function WaelProposal() {
             <button className="wael-demo-primary" onClick={() => {setDemoTab("practice");setDemoAnswer(null);setDemoChecked(false);}}>Continue practising <ArrowRight size={16}/></button>
           </div>}
         </div>
-      </div>
       </div>}
       {demoRole !== "student" && <div className="wael-role-dashboard">
         <div className="wael-role-top"><span>GABR ACADEMY · DEMO WORKSPACE</span><h3>{demoRole === "admin" ? "Academy control centre" : demoRole === "teacher" ? "Teacher workspace" : "Developer workspace"}</h3><p>Explore a role-specific preview with sample academy information.</p></div>
