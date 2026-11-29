@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, GraduationCap, Menu, MessageCircle, PenLine, Target, X, Zap } from "lucide-react";
 
 const packages = [
@@ -16,13 +16,62 @@ const care = [
 const topics = ["Reading comprehension", "Craft and structure", "Information and ideas", "Standard English conventions", "Expression of ideas", "Rhetorical synthesis"];
 
 export default function WaelProposal() {
+  const [introVisible, setIntroVisible] = useState(true);
+  const [introLeaving, setIntroLeaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIntroVisible(false);
+      return;
+    }
+    const leaveTimer = window.setTimeout(() => setIntroLeaving(true), 4200);
+    const finishTimer = window.setTimeout(() => setIntroVisible(false), 5100);
+    return () => {
+      window.clearTimeout(leaveTimer);
+      window.clearTimeout(finishTimer);
+    };
+  }, []);
+
+  const skipIntro = () => {
+    setIntroLeaving(true);
+    window.setTimeout(() => setIntroVisible(false), 650);
+  };
   const [selected, setSelected] = useState("Professional");
   const [selectedCare, setSelectedCare] = useState("Monthly Care");
   const [sent, setSent] = useState(false);
   const chosen = packages.find((item) => item.name === selected)!;
   const mailBody = encodeURIComponent("Hello, I would like to discuss the Gabr Academy SAT English website proposal.\n\nPackage: " + selected + " (EGP " + chosen.price + ")\nCare plan: " + selectedCare + "\n\nMy name: ");
   return <main className="wael-site">
+    {introVisible && (
+      <div className={introLeaving ? "cinematic-intro intro-leaving" : "cinematic-intro"} role="status" aria-label="Welcoming Mr. Wael to Gabr Academy">
+        <div className="intro-grain" />
+        <div className="intro-grid" />
+        <div className="intro-topline">
+          <span className="intro-brand">G<span>.</span></span>
+          <span className="intro-edition">GABR ACADEMY <i /> SAT ENGLISH</span>
+          <button className="intro-skip" onClick={skipIntro}>SKIP INTRO <ArrowUpRight size={13} /></button>
+        </div>
+        <div className="intro-orbit intro-orbit-a" />
+        <div className="intro-orbit intro-orbit-b" />
+        <div className="intro-orbit intro-orbit-c" />
+        <div className="intro-math intro-math-one">Aa</div>
+        <div className="intro-math intro-math-two">§</div>
+        <div className="intro-math intro-math-three">ƒ(x)</div>
+        <div className="intro-center">
+          <div className="intro-monogram"><span>G</span><span>A</span><i /></div>
+          <p className="intro-overline">A PERSONAL WELCOME FOR</p>
+          <h1>WELCOME,<br /><em>MR. WAEL</em></h1>
+          <div className="intro-rule"><i /></div>
+          <p className="intro-tagline">YOUR SAT ENGLISH<br /><span>JOURNEY STARTS HERE.</span></p>
+        </div>
+        <div className="intro-bottomline">
+          <span>READ WITH PURPOSE</span>
+          <span className="intro-progress"><i /></span>
+          <span>01 — 04</span>
+        </div>
+      </div>
+    )}
     <header className="wael-header">
       <a href="#wael-top" className="wael-brand"><span className="wael-mark">G<span>.</span></span><span><b>GABR ACADEMY</b><small>SAT ENGLISH</small></span></a>
       <nav className={menuOpen ? "wael-nav open" : "wael-nav"}>
