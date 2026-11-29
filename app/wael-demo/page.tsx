@@ -27,6 +27,8 @@ const tasks = ["Authentication and role permissions", "Course and lesson managem
 export default function GabrAcademyDemo() {
   const [role, setRole] = useState<Role>("student");
   const [section, setSection] = useState("Overview");
+  const navigation: Record<Role, string[]> = { student: ["Overview","My courses","Assignments","Practice room","Messages","My progress","Calendar"], teacher: ["Overview","My classes","Lesson library","Assignments","Assessments","Students","Messages","Reports"], admin: ["Overview","People","Courses","Enrolments","Announcements","Finance","Reports","Settings"], developer: ["Overview","Platform modules","Integrations","API & logs","Security","Deployments","Settings"] };
+  const [section, setSection] = useState("Overview");
   const navigation: Record<Role, string[]> = {
     student: ["Overview", "My courses", "Assignments", "Practice room", "Messages", "My progress", "Calendar"],
     teacher: ["Overview", "My classes", "Lesson library", "Assignments", "Assessments", "Students", "Messages", "Reports"],
@@ -105,31 +107,14 @@ export default function GabrAcademyDemo() {
   }
 
   return (
-    <main className="gabr-demo">
+    <main className="gabr-demo gabr-full-app">
       <header className="gabr-topbar">
-        <a href="/wael" className="gabr-back"><ArrowLeft size={15}/> Proposal</a>
+        <a href="/wael" className="gabr-back"><ArrowLeft size={15}/> Back to proposal</a>
         <a href="#dashboard" className="gabr-brand"><span>G<span>.</span></span><b>GABR ACADEMY</b><small>SAT ENGLISH</small></a>
-        <button className="gabr-reset" onClick={resetDemo}><RotateCcw size={14}/> Reset demo</button>
+        <div className="gabr-header-actions"><span className="gabr-preview-pill"><i/> DEMO MODE</span><button className="gabr-reset" onClick={resetDemo}><RotateCcw size={14}/> Reset</button></div>
       </header>
 
-      <section className="gabr-hero">
-        <div className="gabr-hero-grid" />
-        <div className="gabr-hero-copy">
-          <div className="gabr-eyebrow"><i/> INTERACTIVE PLATFORM PREVIEW</div>
-          <p className="gabr-kicker">GABR ACADEMY · SAT ENGLISH</p>
-          <h1>A closer look at<br/><em>what’s possible.</em></h1>
-          <p>Explore four connected workspaces — student, teacher, academy admin, and developer — using realistic sample data and working demo actions.</p>
-          <a href="#dashboard" className="gabr-hero-link">Explore the demo <ChevronRight size={16}/></a>
-        </div>
-        <div className="gabr-hero-stamp"><GraduationCap size={42}/><span>LEARN</span><b>·</b><span>TEACH</span><b>·</b><span>GROW</span></div>
-      </section>
-
-      <section className="gabr-workspace" id="dashboard">
-        <div className="gabr-workspace-heading">
-          <div><div className="gabr-eyebrow dark"><i/> LIVE DEMO WORKSPACE</div><h2>Choose your <em>dashboard.</em></h2></div>
-          <p>Switch roles at any time. Actions are saved in this browser, so you can explore the workflow and return to your changes.</p>
-        </div>
-
+      <section className="gabr-workspace gabr-full-workspace" id="dashboard">
         <div className="gabr-demo-shell">
           <aside className="gabr-sidebar">
             <a className="gabr-sidebar-brand" href="#dashboard"><span>G<span>.</span></span><b>GABR ACADEMY</b></a>
@@ -144,16 +129,23 @@ export default function GabrAcademyDemo() {
                 <Icon size={17}/>{label}<ChevronRight size={14}/>
               </button>
             ))}
-            <div className="gabr-sidebar-divider"/>\n            <small className="gabr-sidebar-label">WORKSPACE</small>\n            {navigation[role].map((item, index) => <button key={item} className={`gabr-nav-item ${section === item ? "active" : ""}`} onClick={() => { setSection(item); setNotice(""); }}><span className="gabr-nav-dot">{index === 0 ? "⌂" : String(index).padStart(2,"0")}</span>{item}<ChevronRight size={13}/></button>)}\n            <div className="gabr-sidebar-foot"><i/> DEMO ENVIRONMENT<br/><span>Sample data · Browser storage</span></div>
+            <div className="gabr-sidebar-divider"/>
+            <small className="gabr-sidebar-label">WORKSPACE</small>
+            {navigation[role].map((item, index) => <button key={item} className={`gabr-nav-item ${section === item ? "active" : ""}`} onClick={() => { setSection(item); setNotice(""); }}><span className="gabr-nav-dot">{index === 0 ? "⌂" : String(index).padStart(2,"0")}</span>{item}<ChevronRight size={13}/></button>)}
+            <div className="gabr-sidebar-foot"><i/> DEMO ENVIRONMENT<br/><span>Sample data · Browser storage</span></div>
           </aside>
 
           <div className="gabr-dashboard">
             <div className="gabr-dashboard-bar">
-              <div><span>GABR ACADEMY /</span> {role.toUpperCase()} DASHBOARD</div>
-              <div className="gabr-demo-live"><i/> INTERACTIVE PREVIEW</div>
+              <div><span>GABR ACADEMY / {role.toUpperCase()} /</span> {section.toUpperCase()}</div>
+              <div className="gabr-demo-live"><i/> DEMO WORKSPACE</div>
             </div>
 
-            {section !== "Overview" && <div className="gabr-panel gabr-module-panel"><div className="gabr-module-heading"><div><small>{role.toUpperCase()} WORKSPACE</small><h3>{section}</h3><p>{section === "Messages" ? "Keep conversations and important updates in one place." : section === "Calendar" ? "Stay on top of lessons, deadlines, and academy events." : section === "Finance" ? "Review sample fee records and payment activity." : section === "Settings" ? "Manage workspace preferences and demo configuration." : `Explore ${section.toLowerCase()} and manage the ${role} workflow.`}</p></div><div className="gabr-module-symbol">{section.slice(0,1).toUpperCase()}</div></div><div className="gabr-module-grid"><div className="gabr-content-card"><small className="gabr-card-label">AT A GLANCE</small><h4>{role === "student" ? "Your learning" : role === "teacher" ? "Your classroom" : role === "admin" ? "Academy overview" : "Platform overview"}</h4><div className="gabr-list-row"><b>{role === "student" ? "Active courses" : role === "teacher" ? "Assigned classes" : role === "admin" ? "Registered students" : "Active modules"}</b><span>{role === "student" ? "3 courses" : role === "teacher" ? "2 classes" : role === "admin" ? `${people.filter(p=>p.role==="Student").length} records` : "8 modules"}</span></div><div className="gabr-list-row"><b>{role === "student" ? "Upcoming work" : role === "teacher" ? "Assignments" : role === "admin" ? "Teaching staff" : "Open tasks"}</b><span>{role === "student" ? `${assignments.length} items` : role === "teacher" ? `${assignments.length} total` : role === "admin" ? `${people.filter(p=>p.role==="Teacher").length} records` : `${tasks.length} tasks`}</span></div><div className="gabr-list-row"><b>Workspace status</b><span className="gabr-status">Available</span></div></div><div className="gabr-content-card"><small className="gabr-card-label">QUICK ACTIONS</small><h4>What would you like to do?</h4>{(role === "student" ? ["Open my lessons","Continue SAT practice","Review my progress"] : role === "teacher" ? ["Create an assignment","Open lesson library","Review class activity"] : role === "admin" ? ["Add a student","Publish an announcement","View people directory"] : ["Review platform checklist","Inspect integrations","Check service status"]).map((action,i)=><button className="gabr-quick-action" key={action} onClick={()=>{if(action.includes("assignment"))setSection("Assignments");else if(action.includes("lessons")||action.includes("library"))setSection(role==="teacher"?"Lesson library":"My courses");else if(action.includes("practice")){setSection("Practice room");setStudentTab("practice");}else if(action.includes("progress"))setSection("My progress");else if(action.includes("student")||action.includes("directory"))setSection("People");else if(action.includes("announcement"))setSection("Announcements");else if(action.includes("checklist"))setSection("Overview");else setNotice(`${action} selected in this demo workspace.`);}}><span>{String(i+1).padStart(2,"0")}</span>{action}<ChevronRight size={14}/></button>)}</div></div><div className="gabr-content-card gabr-module-note"><b>Demo workspace note</b><p>This is a front-end demonstration. Sample actions and records are stored in this browser only; real accounts, shared data, and live services will be connected in the production build.</p></div></div>}\n\n            {section === "Overview" && role === "student" && <div className="gabr-panel">
+            {section !== "Overview" && <div className="gabr-panel gabr-module-panel"><div className="gabr-module-heading"><div><small>{role.toUpperCase()} WORKSPACE</small><h3>{section}</h3><p>{section === "Messages" ? "Keep conversations and important updates in one place." : section === "Calendar" ? "Stay on top of lessons, deadlines, and academy events." : section === "Finance" ? "Review sample fee records and payment activity." : section === "Settings" ? "Manage workspace preferences and demo configuration." : `Explore ${section.toLowerCase()} and manage the ${role} workflow.`}</p></div><div className="gabr-module-symbol">{section.slice(0,1).toUpperCase()}</div></div><div className="gabr-module-grid"><div className="gabr-content-card"><small className="gabr-card-label">AT A GLANCE</small><h4>{role === "student" ? "Your learning" : role === "teacher" ? "Your classroom" : role === "admin" ? "Academy overview" : "Platform overview"}</h4><div className="gabr-list-row"><b>{role === "student" ? "Active courses" : role === "teacher" ? "Assigned classes" : role === "admin" ? "Registered students" : "Active modules"}</b><span>{role === "student" ? "3 courses" : role === "teacher" ? "2 classes" : role === "admin" ? `${people.filter(p=>p.role==="Student").length} records` : "8 modules"}</span></div><div className="gabr-list-row"><b>{role === "student" ? "Upcoming work" : role === "teacher" ? "Assignments" : role === "admin" ? "Teaching staff" : "Open tasks"}</b><span>{role === "student" ? `${assignments.length} items` : role === "teacher" ? `${assignments.length} total` : role === "admin" ? `${people.filter(p=>p.role==="Teacher").length} records` : `${tasks.length} tasks`}</span></div><div className="gabr-list-row"><b>Workspace status</b><span className="gabr-status">Available</span></div></div><div className="gabr-content-card"><small className="gabr-card-label">QUICK ACTIONS</small><h4>What would you like to do?</h4>{(role === "student" ? ["Open my lessons","Continue SAT practice","Review my progress"] : role === "teacher" ? ["Create an assignment","Open lesson library","Review class activity"] : role === "admin" ? ["Add a student","Publish an announcement","View people directory"] : ["Review platform checklist","Inspect integrations","Check service status"]).map((action,i)=><button className="gabr-quick-action" key={action} onClick={()=>{if(action.includes("assignment"))setSection("Assignments");else if(action.includes("lessons")||action.includes("library"))setSection(role==="teacher"?"Lesson library":"My courses");else if(action.includes("practice")){setSection("Practice room");setStudentTab("practice");}else if(action.includes("progress"))setSection("My progress");else if(action.includes("student")||action.includes("directory"))setSection("People");else if(action.includes("announcement"))setSection("Announcements");else if(action.includes("checklist"))setSection("Overview");else setNotice(`${action} selected in this demo workspace.`);}}><span>{String(i+1).padStart(2,"0")}</span>{action}<ChevronRight size={14}/></button>)}</div></div><div className="gabr-content-card gabr-module-note"><b>Demo workspace note</b><p>This is a front-end demonstration. Sample actions and records are stored in this browser only; real accounts, shared data, and live services will be connected in the production build.</p></div></div>}
+
+            {section !== "Overview" && <div className="gabr-panel gabr-module-panel"><div className="gabr-module-heading"><div><small>{role.toUpperCase()} WORKSPACE</small><h3>{section}</h3><p>Explore this part of the {role} workspace using realistic academy sample data.</p></div><div className="gabr-module-symbol">{section.slice(0,1)}</div></div><div className="gabr-module-grid"><div className="gabr-content-card"><small className="gabr-card-label">AT A GLANCE</small><h4>Workspace summary</h4><div className="gabr-list-row"><b>Students</b><span>{people.filter(p=>p.role==="Student").length} sample records</span></div><div className="gabr-list-row"><b>Assignments</b><span>{assignments.length} total</span></div><div className="gabr-list-row"><b>Announcements</b><span>{publishedAnnouncements.length} published</span></div><div className="gabr-list-row"><b>Workspace status</b><span className="gabr-status">Available</span></div></div><div className="gabr-content-card"><small className="gabr-card-label">QUICK ACTIONS</small><h4>Common tasks</h4>{(role==="student"?["My courses","Assignments","Practice room","My progress"]:role==="teacher"?["Create assignment","Lesson library","Assessments","Students"]:role==="admin"?["Add a student","Publish announcement","People directory","Reports"]:["Platform modules","Integrations","API & logs","Security"]).map((action,i)=><button className="gabr-quick-action" key={action} onClick={()=>{if(action==="Create assignment"||action==="Assignments")setSection("Assignments");else if(action==="Practice room"){setSection("Overview");setRole("student");setStudentTab("practice");}else if(action==="Add a student"||action==="People directory")setSection("People");else if(action==="Publish announcement")setSection("Announcements");else setSection(action);}}><span>{String(i+1).padStart(2,"0")}</span>{action}<ChevronRight size={14}/></button>)}</div></div><div className="gabr-content-card gabr-module-note"><b>Demo mode</b><p>Changes made in this preview are stored in this browser only. No live accounts or academy records are connected.</p></div></div>}
+
+            {section === "Overview" && role === "student" && <div className="gabr-panel">
               <div className="gabr-welcome-row"><div><small>STUDENT WORKSPACE · ALEX MORGAN</small><h3>Welcome back, Alex.</h3><p>Your next step is one lesson away.</p></div><div className="gabr-avatar">AM</div></div>
               <div className="gabr-stat-grid"><div><small>LESSONS COMPLETED</small><b>{correctCount > 0 ? "4" : "3"}</b><span>Out of 12 lessons</span></div><div><small>PRACTICE ACCURACY</small><b>{correctCount > 0 ? "100%" : "—"}</b><span>Based on this demo</span></div><div><small>LEARNING STREAK</small><b>3 days</b><span>Keep it going</span></div></div>
               <div className="gabr-tabs">{(["lessons", "practice", "progress"] as const).map((tab) => <button key={tab} className={studentTab === tab ? "active" : ""} onClick={() => setStudentTab(tab)}>{tab === "lessons" ? "My lessons" : tab === "practice" ? "Practice room" : "My progress"}</button>)}</div>
@@ -187,10 +179,8 @@ export default function GabrAcademyDemo() {
             {notice && <div className="gabr-notice"><Check size={15}/>{notice}<button onClick={()=>setNotice("")} aria-label="Dismiss notice"><XCircle size={14}/></button></div>}
           </div>
         </div>
-        <p className="gabr-disclaimer">DEMO MODE: All names and records are fictional. Changes are saved only in this browser. No real academy accounts, emails, backend services, or student data are connected.</p>
       </section>
 
-      <footer className="gabr-footer"><a href="/wael">← Return to Mr. Wael’s proposal</a><span>GABR ACADEMY · SAT ENGLISH · DEMO PREVIEW</span></footer>
     </main>
   );
 }
