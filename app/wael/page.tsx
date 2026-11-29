@@ -20,6 +20,10 @@ export default function WaelProposal() {
   const [introLeaving, setIntroLeaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [demoTab, setDemoTab] = useState<"lesson" | "practice" | "progress">("lesson");
+  const [demoRole, setDemoRole] = useState<"student" | "teacher" | "admin" | "developer">("student");
+  const [demoNotice, setDemoNotice] = useState("");
+  const [demoTask, setDemoTask] = useState("SAT Reading: Main Idea");
+  const [devTasks, setDevTasks] = useState([true, false, false]);
   const [demoAnswer, setDemoAnswer] = useState<number | null>(null);
   const [demoChecked, setDemoChecked] = useState(false);
   const [demoCompleted, setDemoCompleted] = useState(false);
@@ -120,7 +124,8 @@ export default function WaelProposal() {
     <section className="wael-demo-section" id="wael-demo">
       <div className="wael-section-kicker"><i/> TRY THE STUDENT EXPERIENCE</div>
       <div className="wael-demo-heading"><div><p className="wael-demo-eyebrow">GABR ACADEMY · INTERACTIVE PREVIEW</p><h2>Step inside the<br/><em>learning experience.</em></h2></div><p>This is a working sample of how a Gabr Academy student could learn, practise, and track progress. Explore the lesson, answer the SAT-style question, and see the result instantly.</p></div>
-      <div className="wael-demo-app">
+      <div className="wael-role-switcher"><span>CHOOSE A DASHBOARD</span>{(["student", "teacher", "admin", "developer"] as const).map((role) => <button key={role} className={demoRole === role ? "active" : ""} onClick={() => setDemoRole(role)}>{role.charAt(0).toUpperCase() + role.slice(1)} dashboard</button>)}</div>
+      {demoRole === "student" && <div className="wael-demo-app">
         <aside className="wael-demo-sidebar">
           <div className="wael-demo-logo"><b>G<span>.</span></b><small>GABR ACADEMY</small></div>
           <div className="wael-demo-student"><span>STUDENT PREVIEW</span><b>Welcome back, Alex</b><small>SAT ENGLISH · DEMO ACCOUNT</small></div>
@@ -155,6 +160,15 @@ export default function WaelProposal() {
           </div>}
         </div>
       </div>
+      </div>}
+      {demoRole !== "student" && <div className="wael-role-dashboard">
+        <div className="wael-role-top"><span>GABR ACADEMY · DEMO WORKSPACE</span><h3>{demoRole === "admin" ? "Academy control centre" : demoRole === "teacher" ? "Teacher workspace" : "Developer workspace"}</h3><p>Explore a role-specific preview with sample academy information.</p></div>
+        <div className="wael-role-metrics"><div><small>{demoRole === "admin" ? "ACTIVE STUDENTS" : demoRole === "teacher" ? "MY STUDENTS" : "PLATFORM MODULES"}</small><b>{demoRole === "developer" ? "8" : "128"}</b><span>Sample dashboard data</span></div><div><small>{demoRole === "admin" ? "TEACHERS" : demoRole === "teacher" ? "ASSIGNMENTS" : "OPEN TASKS"}</small><b>{demoRole === "developer" ? devTasks.filter(x => !x).length : demoRole === "teacher" ? "5" : "8"}</b><span>Workspace overview</span></div><div><small>COURSES</small><b>6</b><span>SAT English programmes</span></div><div><small>COMPLETION</small><b>84%</b><span>Sample activity</span></div></div>
+        {demoRole === "admin" && <div className="wael-role-card"><h4>Academy management</h4><p>Manage student access, teacher accounts, course activity, and academy announcements.</p><div className="wael-role-row"><b>Alex Morgan</b><span>Student · Active</span></div><div className="wael-role-row"><b>Sara Hassan</b><span>Teacher · Active</span></div><div className="wael-role-row"><b>Omar Ali</b><span>Student · Active</span></div><textarea value={demoNotice} onChange={e => setDemoNotice(e.target.value)} placeholder="Write an academy announcement..." /><button className="wael-demo-primary" disabled={!demoNotice.trim()} onClick={() => setDemoNotice("Announcement published in this demo preview.")}>Publish announcement <ArrowRight size={14}/></button></div>}
+        {demoRole === "teacher" && <div className="wael-role-columns"><div className="wael-role-card"><h4>Create an assignment</h4><label>Assignment title</label><input value={demoTask} onChange={e => setDemoTask(e.target.value)} /><label>Class</label><select defaultValue="Group A"><option>Group A</option><option>Group B</option></select><button className="wael-demo-primary" onClick={() => setDemoNotice("Assignment published: " + demoTask)}>Publish assignment <ArrowRight size={14}/></button>{demoNotice.startsWith("Assignment") && <p className="wael-role-success">{demoNotice}</p>}</div><div className="wael-role-card"><h4>Teaching activity</h4><div className="wael-role-row"><b>Written responses</b><span>2 to review</span></div><div className="wael-role-row"><b>Weekly practice</b><span>Due today</span></div><div className="wael-role-row"><b>Reading strategies</b><span>Draft lesson</span></div></div></div>}
+        {demoRole === "developer" && <div className="wael-role-card"><h4>Development checklist</h4>{["Authentication and access","Course and lesson modules","Assessment and grading tools"].map((task, i) => <label className="wael-dev-check" key={task}><input type="checkbox" checked={devTasks[i]} onChange={() => setDevTasks(old => old.map((v, j) => i === j ? !v : v))}/><span>{task}</span><small>{devTasks[i] ? "COMPLETE" : "IN PROGRESS"}</small></label>)}<h4>Service health</h4><div className="wael-role-row"><b>Frontend application</b><span>Operational</span></div><div className="wael-role-row"><b>API and database</b><span>Demo status</span></div></div>}
+        <div className="wael-role-disclaimer">Sample records and simulated actions only. No real user accounts, messages, database, or deployment controls are connected.</div>
+      </div>}
       <p className="wael-demo-disclaimer">Interactive front-end demonstration · Sample content and progress only · No real student account or personal data is used.</p>
     </section>
 
