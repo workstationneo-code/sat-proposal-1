@@ -64,7 +64,8 @@ export default function WaelProposal() {
       return;
     }
 
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const name = String(form.get("name") || "").trim();
     const email = String(form.get("email") || "").trim();
     const whatsapp = String(form.get("whatsapp") || "").trim();
@@ -111,7 +112,7 @@ export default function WaelProposal() {
 
     setSubmitState("success");
     setSubmitMessage("Your enquiry has been sent successfully. The Veltrix team will be in touch soon.");
-    event.currentTarget.reset();
+    formElement.reset();
   }
   return <main className="wael-site">
     {introVisible && (
