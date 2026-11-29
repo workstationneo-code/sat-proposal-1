@@ -632,3 +632,34 @@ html{scroll-behavior:smooth}
 .wael-demo-progress-card p{font-size:9px;color:#89938b}
 .wael-demo-disclaimer{font:7px 'DM Mono',monospace;letter-spacing:.5px;text-align:right;color:#89948b;margin-top:13px}
 @media(max-width:750px){.wael-demo-section{padding:75px 6%}.wael-demo-heading{display:block}.wael-demo-heading>p{margin-top:20px}.wael-demo-app{grid-template-columns:1fr}.wael-demo-sidebar{padding:13px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.wael-demo-logo,.wael-demo-student,.wael-demo-side-foot{display:none}.wael-demo-sidebar>button{justify-content:center;padding:12px 5px;font-size:9px;gap:6px}.wael-demo-sidebar>button svg{width:14px}.wael-demo-top{height:62px;padding:0 16px}.wael-demo-content{padding:23px 16px}.wael-demo-title-row h3{font-size:21px}.wael-demo-reading{padding:17px}.wael-demo-reading p{font-size:12px}.wael-demo-question{font-size:19px}.wael-demo-progress-grid{gap:5px}.wael-demo-progress-grid>div{padding:11px 8px}.wael-demo-progress-grid span{font-size:6px}.wael-demo-progress-grid b{font-size:22px}.wael-demo-progress-grid small{font-size:7px}}
+
+/* Role-based Gabr Academy dashboard previews */
+.wael-role-switcher{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 16px}
+.wael-role-switcher>span{font:7px 'DM Mono',monospace;letter-spacing:1px;color:#89948b;margin-right:8px}
+.wael-role-switcher button{display:flex;align-items:center;gap:8px;border:1px solid #d9ded4;background:#f8f8f2;color:#65716b;padding:11px 14px;font-size:9px}
+.wael-role-switcher button.active{background:#142638;color:#d8f36a;border-color:#142638}
+.wael-role-dashboard{background:#f8f8f2;border:1px solid #d9ded4;padding:clamp(20px,4vw,38px);box-shadow:0 25px 65px #14263815}
+.wael-role-top>span{font:7px 'DM Mono',monospace;letter-spacing:1.2px;color:#839347}
+.wael-role-top h3{font:600 clamp(23px,3vw,32px) Manrope;letter-spacing:-1px;margin:12px 0 6px;color:#142638}
+.wael-role-top p{font-size:11px;color:#78847e;margin:0 0 25px}
+.wael-role-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.wael-role-metrics>div{padding:17px;background:#fff;border:1px solid #e2e5dd;display:flex;flex-direction:column;gap:8px;min-width:0}
+.wael-role-metrics small{font:7px 'DM Mono',monospace;letter-spacing:.7px;color:#89958b}
+.wael-role-metrics b{font:700 25px Manrope;color:#142638}
+.wael-role-metrics span{font-size:8px;color:#89938b}
+.wael-role-card{background:#fff;border:1px solid #e2e5dd;padding:22px;margin-bottom:14px;min-width:0}
+.wael-role-card h4{font:600 15px Manrope;color:#142638;margin:0 0 14px}
+.wael-role-card>p{font-size:10px;color:#77847c;line-height:1.7}
+.wael-role-card label{display:block;font:8px 'DM Mono',monospace;letter-spacing:.7px;color:#77847c;margin:12px 0 6px}
+.wael-role-card textarea,.wael-role-card input:not([type=checkbox]),.wael-role-card select{width:100%;padding:11px;border:1px solid #dfe4da;background:#fafbf7;color:#24343b;font-size:10px;margin:0 0 10px;outline:none}
+.wael-role-card textarea{min-height:75px;resize:vertical}
+.wael-role-card .wael-demo-primary{margin-top:5px}
+.wael-role-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wael-role-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid #edf0e9;font-size:10px;color:#263840}
+.wael-role-row span{font-size:9px;color:#849087}
+.wael-role-success{color:#718d37!important;font-size:9px!important}
+.wael-dev-check{display:flex!important;align-items:center;gap:12px;border-top:1px solid #edf0e9;padding:14px 0;margin:0!important;font:10px Manrope!important;letter-spacing:0!important;color:#293a40!important}
+.wael-dev-check input{accent-color:#91a94a;width:15px;height:15px}
+.wael-dev-check span{flex:1}.wael-dev-check small{font:7px 'DM Mono',monospace;color:#829744}
+.wael-role-disclaimer{font:7px 'DM Mono',monospace;line-height:1.7;letter-spacing:.4px;color:#929b92;margin-top:15px}
+@media(max-width:750px){.wael-role-switcher{display:grid;grid-template-columns:1fr 1fr}.wael-role-switcher>span{grid-column:1/-1}.wael-role-switcher button{justify-content:center;padding:11px 5px;font-size:8px}.wael-role-dashboard{padding:18px 13px}.wael-role-metrics{grid-template-columns:1fr 1fr;gap:7px}.wael-role-metrics>div{padding:13px 10px}.wael-role-metrics b{font-size:21px}.wael-role-columns{grid-template-columns:1fr}.wael-role-card{padding:17px}}
