@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, GraduationCap, Menu, MessageCircle, PenLine, Target, X, Zap } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, GraduationCap, Menu, MessageCircle, PenLine, Target, X, Zap, Clock3, Trophy, ChevronRight, RotateCcw } from "lucide-react";
 
 const packages = [
   { name: "Starter", price: "25,000", intro: "A polished digital home for Gabr Academy.", features: ["Custom SAT English website", "Course and lesson presentation", "Student enquiry form", "Mobile-first responsive design", "Essential academy pages"] },
@@ -19,6 +19,11 @@ export default function WaelProposal() {
   const [introVisible, setIntroVisible] = useState(true);
   const [introLeaving, setIntroLeaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [demoTab, setDemoTab] = useState<"lesson" | "practice" | "progress">("lesson");
+  const [demoAnswer, setDemoAnswer] = useState<number | null>(null);
+  const [demoChecked, setDemoChecked] = useState(false);
+  const [demoCompleted, setDemoCompleted] = useState(false);
+  const demoCorrect = demoAnswer === 1;
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -75,7 +80,7 @@ export default function WaelProposal() {
     <header className="wael-header">
       <a href="#wael-top" className="wael-brand"><span className="wael-mark">G<span>.</span></span><span><b>GABR ACADEMY</b><small>SAT ENGLISH</small></span></a>
       <nav className={menuOpen ? "wael-nav open" : "wael-nav"}>
-        <a href="#wael-vision" onClick={() => setMenuOpen(false)}>The vision</a><a href="#wael-learning" onClick={() => setMenuOpen(false)}>Learning</a><a href="#wael-packages" onClick={() => setMenuOpen(false)}>Packages</a><a href="#wael-care" onClick={() => setMenuOpen(false)}>Care plan</a>
+        <a href="#wael-vision" onClick={() => setMenuOpen(false)}>The vision</a><a href="#wael-learning" onClick={() => setMenuOpen(false)}>Learning</a><a href="#wael-demo" onClick={() => setMenuOpen(false)}>Live demo</a><a href="#wael-packages" onClick={() => setMenuOpen(false)}>Packages</a><a href="#wael-care" onClick={() => setMenuOpen(false)}>Care plan</a>
       </nav>
       <a className="wael-header-cta" href="#wael-contact">Let’s talk <ArrowUpRight size={15}/></a>
       <button className="wael-menu" aria-label="Toggle menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
@@ -111,6 +116,48 @@ export default function WaelProposal() {
       <div className="wael-dashboard"><div className="wael-dash-top"><span>GABR ACADEMY / STUDENT SPACE</span><span>PREVIEW CONCEPT · NOT A LIVE STUDENT ACCOUNT</span></div><div className="wael-dash-body"><aside><b>G<span>.</span></b><small>OVERVIEW</small><small className="active">MY LEARNING</small><small>MY PRACTICE</small><small>MY PROGRESS</small></aside><div className="wael-dash-main"><div className="wael-dash-welcome"><div><small>YOUR LEARNING SPACE</small><h3>Keep building your confidence.</h3><p>A little progress, every day.</p></div><span>GA</span></div><div className="wael-dash-cards"><div><small>COURSE PROGRESS</small><b>68%</b><i><u/></i></div><div><small>PRACTICE COMPLETED</small><b>24 <small>SETS</small></b><p>Keep your momentum going</p></div><div><small>FOCUS THIS WEEK</small><b>Reading</b><p>Strengthen your understanding</p></div></div><div className="wael-dash-bottom"><div><small>CONTINUE LEARNING</small><h4>Craft and Structure</h4><p>Understand how an author builds meaning, tone, and purpose.</p><span>CONTINUE LESSON ↗</span></div><div><small>YOUR NEXT STEP</small><h4>Review your mistakes</h4><p>Turn every question into a learning opportunity.</p></div></div></div></div></div>
       <p className="wael-disclaimer">The dashboard shown is a visual concept to demonstrate the proposed student experience. Functionality depends on the selected package and final scope.</p>
     </section>
+
+    <section className="wael-demo-section" id="wael-demo">
+      <div className="wael-section-kicker"><i/> TRY THE STUDENT EXPERIENCE</div>
+      <div className="wael-demo-heading"><div><p className="wael-demo-eyebrow">GABR ACADEMY · INTERACTIVE PREVIEW</p><h2>Step inside the<br/><em>learning experience.</em></h2></div><p>This is a working sample of how a Gabr Academy student could learn, practise, and track progress. Explore the lesson, answer the SAT-style question, and see the result instantly.</p></div>
+      <div className="wael-demo-app">
+        <aside className="wael-demo-sidebar">
+          <div className="wael-demo-logo"><b>G<span>.</span></b><small>GABR ACADEMY</small></div>
+          <div className="wael-demo-student"><span>STUDENT PREVIEW</span><b>Welcome back, Alex</b><small>SAT ENGLISH · DEMO ACCOUNT</small></div>
+          <button className={demoTab === "lesson" ? "active" : ""} onClick={() => setDemoTab("lesson")}><BookOpen size={16}/> Lesson library</button>
+          <button className={demoTab === "practice" ? "active" : ""} onClick={() => setDemoTab("practice")}><PenLine size={16}/> Practice room</button>
+          <button className={demoTab === "progress" ? "active" : ""} onClick={() => setDemoTab("progress")}><Trophy size={16}/> My progress</button>
+          <div className="wael-demo-side-foot">A SAMPLE STUDENT WORKSPACE<br/>DESIGNED FOR GABR ACADEMY</div>
+        </aside>
+        <div className="wael-demo-main">
+          <div className="wael-demo-top"><div><span>MY LEARNING SPACE</span><b>Reading & Writing</b></div><div className="wael-demo-status"><i/> DEMO IS ACTIVE</div></div>
+          {demoTab === "lesson" && <div className="wael-demo-content">
+            <div className="wael-demo-breadcrumb">COURSE / READING / CRAFT AND STRUCTURE</div>
+            <div className="wael-demo-title-row"><div><span className="wael-demo-pill">LESSON 03 · 8 MIN READ</span><h3>How authors shape meaning</h3><p>Learn to identify an author’s purpose, tone, and the role of a specific phrase.</p></div><div className="wael-demo-lesson-icon"><BookOpen size={28}/></div></div>
+            <div className="wael-demo-reading"><span>READ THE EXCERPT</span><p>When the city introduced its new public gardens, the project was described as a simple improvement to the urban landscape. Yet the gardens soon became something more: places where neighbours met, local artists displayed their work, and children discovered the natural world just beyond their doorsteps.</p><p>The transformation was not the result of grand architecture, but of the everyday activities the spaces made possible.</p></div>
+            <div className="wael-demo-tip"><b>KEY STRATEGY</b><p>Look beyond what a passage says. Ask why the author included a detail and how it supports the central idea.</p></div>
+            <button className="wael-demo-primary" onClick={() => setDemoTab("practice")}>Go to practice <ChevronRight size={16}/></button>
+          </div>}
+          {demoTab === "practice" && <div className="wael-demo-content">
+            <div className="wael-demo-breadcrumb">COURSE / PRACTICE ROOM / QUESTION 01</div>
+            <div className="wael-demo-question-meta"><span className="wael-demo-pill">SAT-STYLE PRACTICE</span><span><Clock3 size={14}/> UNT​IMED DEMO</span></div>
+            <h3 className="wael-demo-question">Which choice best describes the main purpose of the passage?</h3>
+            <div className="wael-demo-options">
+              {["To argue that public gardens should replace urban buildings.","To illustrate how a public space can develop a broader community role.","To compare the cost of different city improvement projects.","To explain why local artists prefer outdoor exhibitions."].map((answer, index) => <button key={answer} disabled={demoChecked} className={demoAnswer === index ? "chosen" : ""} onClick={() => setDemoAnswer(index)}><span>{String.fromCharCode(65 + index)}</span>{answer}{demoChecked && index === 1 && <Check size={16}/>}</button>)}
+            </div>
+            {!demoChecked ? <button className="wael-demo-primary" disabled={demoAnswer === null} onClick={() => {setDemoChecked(true); if (demoAnswer === 1) setDemoCompleted(true);}}>Check my answer <ArrowRight size={16}/></button> : <div className={demoCorrect ? "wael-demo-feedback correct" : "wael-demo-feedback"}><b>{demoCorrect ? "That’s correct — well done!" : "Not quite. Let’s learn from it."}</b><p>The passage explains how the gardens became places for community activities, showing a broader role beyond their original purpose. Choice B captures that central idea.</p><button onClick={() => {setDemoAnswer(null);setDemoChecked(false);}}>Try again <RotateCcw size={14}/></button></div>}
+          </div>}
+          {demoTab === "progress" && <div className="wael-demo-content">
+            <div className="wael-demo-breadcrumb">MY LEARNING SPACE / PROGRESS</div><h3 className="wael-demo-question">Your learning at a glance.</h3>
+            <div className="wael-demo-progress-grid"><div><span>LESSONS VIEWED</span><b>1</b><small>Sample activity</small></div><div><span>PRACTICE ANSWERED</span><b>{demoChecked ? "1" : "0"}</b><small>In this demo session</small></div><div><span>CORRECT ANSWERS</span><b>{demoCompleted ? "1" : "0"}</b><small>{demoCompleted ? "Great work!" : "Keep practising"}</small></div></div>
+            <div className="wael-demo-progress-card"><div><b>Craft and Structure</b><span>{demoCompleted ? "COMPLETED" : "IN PROGRESS"}</span></div><i><u style={{width: demoCompleted ? "100%" : demoChecked ? "65%" : "35%"}}/></i><p>{demoCompleted ? "You completed this sample practice question. Keep going!" : "Finish the practice question to complete this sample activity."}</p></div>
+            <button className="wael-demo-primary" onClick={() => {setDemoTab("practice");setDemoAnswer(null);setDemoChecked(false);}}>Continue practising <ArrowRight size={16}/></button>
+          </div>}
+        </div>
+      </div>
+      <p className="wael-demo-disclaimer">Interactive front-end demonstration · Sample content and progress only · No real student account or personal data is used.</p>
+    </section>
+
     <section className="wael-section wael-paper" id="wael-packages">
       <div className="wael-section-kicker"><i/> INVESTMENT & OPTIONS</div><div className="wael-package-head"><h2>Choose the right<br/><em>starting point.</em></h2><p>Each option is designed around Gabr Academy’s needs, with room to expand as the academy grows.</p></div>
       <div className="wael-package-grid">{packages.map((item) => <article className={item.featured ? "wael-package featured" : "wael-package"} key={item.name}>{item.featured && <div className="wael-popular">RECOMMENDED</div>}<div className="wael-package-name">{item.name.toUpperCase()}</div><p>{item.intro}</p><div className="wael-price"><small>EGP</small>{item.price}</div><span className="wael-once">ONE-TIME WEBSITE BUILD</span><div className="wael-package-rule"/><ul>{item.features.map((feature) => <li key={feature}><Check size={14}/>{feature}</li>)}</ul><button onClick={() => {setSelected(item.name); document.getElementById("wael-contact")?.scrollIntoView({behavior:"smooth"});}}>Choose {item.name} <ArrowUpRight size={15}/></button></article>)}</div>
