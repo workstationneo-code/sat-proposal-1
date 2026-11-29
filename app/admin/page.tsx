@@ -65,7 +65,7 @@ export default function AdminPage() {
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState<Inquiry | null>(null);
   const [savingStatus, setSavingStatus] = useState(false);
-  const [activeTab, setActiveTab] = useState<"enquiries" | "chat">("enquiries");
+  const [activeTab, setActiveTab] = useState<"enquiries" | "chat" | "pricing">("enquiries");
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [selectedChat, setSelectedChat] = useState<ChatConversation | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -321,6 +321,7 @@ export default function AdminPage() {
         <nav className="admin-section-tabs" aria-label="Admin sections">
           <button className={activeTab === "enquiries" ? "active" : ""} onClick={() => setActiveTab("enquiries")}><Inbox size={15}/> Enquiries</button>
           <button className={activeTab === "chat" ? "active" : ""} onClick={() => setActiveTab("chat")}><MessageCircle size={15}/> Live chat <span>{conversations.filter((item) => item.status === "open").length}</span></button>
+          <button className={activeTab === "pricing" ? "active" : ""} onClick={() => setActiveTab("pricing")}>EGP&nbsp; Pricing &amp; offers</button>
         </nav>
 
         {activeTab === "enquiries" && <>
@@ -349,6 +350,11 @@ export default function AdminPage() {
         </section>
         <p className="admin-footnote"><ShieldCheck size={14}/> Enquiry details are private and visible only to your authorised admin account.</p>
         </>}
+
+        {activeTab === "pricing" && <section className="admin-inbox" style={{ padding: 0, overflow: "hidden" }}>
+          <div className="admin-inbox-heading" style={{ padding: "22px 24px" }}><div><div className="admin-eyebrow">PRICE MANAGEMENT</div><h2>Website packages &amp; marketing offers</h2><p>Edit prices, package details, add offers, and control what appears on Mohamed Ismail’s proposal website.</p></div><a className="admin-refresh" href="/admin/mohamed" target="_blank" rel="noreferrer">Open full editor ↗</a></div>
+          <iframe title="Mohamed Ismail price and offers manager" src="/admin/mohamed" style={{ display: "block", width: "100%", height: "1500px", border: 0, background: "#f4f5f2" }} />
+        </section>}
 
         {activeTab === "chat" && <><section className="admin-chat-workspace">
           <aside className="admin-chat-list">
