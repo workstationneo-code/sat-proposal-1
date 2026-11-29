@@ -125,7 +125,7 @@ export default function GabrAcademyDemo() {
               ["admin", "Academy admin", ShieldCheck],
               ["developer", "Developer", Code2],
             ] as const).map(([key, label, Icon]) => (
-              <button key={key} className={role === key ? "active" : ""} onClick={() => { setRole(key); setNotice(""); }}>
+              <button key={key} className={role === key ? "active" : ""} onClick={() => { setRole(key); setSection("Overview"); setNotice(""); }}>
                 <Icon size={17}/>{label}<ChevronRight size={14}/>
               </button>
             ))}
