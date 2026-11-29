@@ -310,7 +310,7 @@ export default function AdminPage() {
     <main className="admin-screen">
       <header className="admin-header">
         <a className="admin-wordmark" href="/">VELTRIX<span>.</span><small>PROPOSAL CRM</small></a>
-        <div className="admin-header-right"><span className="admin-secure-label"><i /> SECURE ADMIN</span><button className="admin-logout" onClick={handleSignOut}><LogOut size={15} /> Sign out</button></div>
+        <div className="admin-header-right"><a className="admin-refresh" href="/admin/mohamed">Mohamed Ismail offers <ArrowUpRight size={15}/></a><span className="admin-secure-label"><i /> SECURE ADMIN</span><button className="admin-logout" onClick={handleSignOut}><LogOut size={15} /> Sign out</button></div>
       </header>
       <div className="admin-content">
         <div className="admin-page-heading">
