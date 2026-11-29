@@ -9,9 +9,9 @@ const packages = [
   { name: "Elite", price: "55,000", intro: "A more complete digital learning platform.", features: ["Everything in Professional", "Advanced dashboard experience", "Expanded practice environment", "Teacher-side content tools concept", "Priority design refinement", "Scalable platform foundation"] },
 ];
 const care = [
-  { name: "Monthly Care", cadence: "Every month", price: "9,000", detail: "Ongoing monthly support and website care." },
-  { name: "Bi-monthly Care", cadence: "Every 2 months", price: "17,000", detail: "A scheduled care cycle every two months." },
-  { name: "Quarterly Care", cadence: "Every 3 months", price: "24,000", detail: "A scheduled care cycle every three months." },
+  { name: "Monthly Care", cadence: "Every month", price: "5,400", detail: "Ongoing monthly support and website care." },
+  { name: "Bi-monthly Care", cadence: "Every 2 months", price: "10,200", detail: "A scheduled care cycle every two months." },
+  { name: "Quarterly Care", cadence: "Every 3 months", price: "14,400", detail: "A scheduled care cycle every three months." },
 ];
 const topics = ["Reading comprehension", "Craft and structure", "Information and ideas", "Standard English conventions", "Expression of ideas", "Rhetorical synthesis"];
 
