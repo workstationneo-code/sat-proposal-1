@@ -879,3 +879,31 @@ html{scroll-behavior:smooth}
  .gabr-module-heading h3{font-size:25px}
  .gabr-full-app .gabr-notice{margin:0 12px 15px}
 }
+
+
+/* Prominent full-platform demo invitation on the Gabr proposal */
+.wael-full-demo-cta{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:30px;
+  margin:30px 0 34px;padding:clamp(25px,4vw,46px);
+  overflow:hidden;border:1px solid #dce8a7;border-radius:18px;
+  background:radial-gradient(ellipse at 85% 10%,#e8f3bd 0%,transparent 48%),linear-gradient(115deg,#f5f8e9 0%,#edf2dc 52%,#f9faef 100%);
+  box-shadow:0 18px 45px #263b2010;
+}
+.wael-full-demo-cta:after{content:"GA";position:absolute;right:8%;top:50%;transform:translateY(-50%);font:800 clamp(100px,17vw,220px)/1 var(--display);letter-spacing:-.12em;color:#a6bb6330;pointer-events:none}
+.wael-full-demo-copy{position:relative;z-index:1;max-width:650px}
+.wael-full-demo-label{display:inline-flex;align-items:center;gap:9px;color:#718735;font:800 9px var(--mono);letter-spacing:1.4px}
+.wael-full-demo-label i{width:7px;height:7px;border-radius:50%;background:#8fae3d;box-shadow:0 0 0 5px #9bb94c20}
+.wael-full-demo-copy h3{margin:15px 0 9px;color:#172c35;font:600 clamp(27px,3.5vw,43px)/1.08 var(--display);letter-spacing:-1.8px}
+.wael-full-demo-copy h3 em{color:#82983d;font-style:normal}
+.wael-full-demo-copy p{max-width:480px;margin:0;color:#68766b;font-size:12px;line-height:1.75}
+.wael-full-demo-roles{display:flex;flex-wrap:wrap;gap:7px;margin-top:19px}
+.wael-full-demo-roles span{padding:7px 10px;border:1px solid #d8e2bc;border-radius:30px;background:#ffffffa8;color:#657b35;font:8px var(--mono);letter-spacing:.8px}
+.wael-full-demo-button{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:15px;flex-shrink:0;padding:17px 21px;border:1px solid #172f39;border-radius:9px;background:#172f39;color:#fff;text-decoration:none;font-size:11px;font-weight:800;box-shadow:0 10px 25px #172f3926;transition:transform .2s,background .2s,box-shadow .2s}
+.wael-full-demo-button:hover{transform:translateY(-3px);background:#284651;box-shadow:0 15px 30px #172f3930}
+@media(max-width:700px){
+ .wael-full-demo-cta{align-items:flex-start;flex-direction:column;gap:22px;margin:22px 0 27px;padding:25px 21px}
+ .wael-full-demo-cta:after{right:4%;top:25%;font-size:125px}
+ .wael-full-demo-copy h3{font-size:30px;letter-spacing:-1.2px}
+ .wael-full-demo-copy p{font-size:11px}
+ .wael-full-demo-button{width:100%;padding:16px}
+}
