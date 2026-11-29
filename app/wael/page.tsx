@@ -124,6 +124,7 @@ export default function WaelProposal() {
     <section className="wael-demo-section" id="wael-demo">
       <div className="wael-section-kicker"><i/> TRY THE STUDENT EXPERIENCE</div>
       <div className="wael-demo-heading"><div><p className="wael-demo-eyebrow">GABR ACADEMY · INTERACTIVE PREVIEW</p><h2>Step inside the<br/><em>learning experience.</em></h2></div><p>This is a working sample of how a Gabr Academy student could learn, practise, and track progress. Explore the lesson, answer the SAT-style question, and see the result instantly.</p></div>
+      <div className="wael-full-demo-cta"><a className="wael-demo-primary" href="/wael-demo">Explore the full Gabr Academy demo <ArrowUpRight size={16}/></a><span>Full-screen experience · Student, teacher, admin & developer</span></div>
       <div className="wael-role-switcher"><span>CHOOSE A DASHBOARD</span>{(["student", "teacher", "admin", "developer"] as const).map((role) => <button key={role} className={demoRole === role ? "active" : ""} onClick={() => setDemoRole(role)}>{role.charAt(0).toUpperCase() + role.slice(1)} dashboard</button>)}</div>
       {demoRole === "student" && <div className="wael-demo-app">
         <aside className="wael-demo-sidebar">
