@@ -29,23 +29,30 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Name, email and enquiry ID are required." }, { status: 400 });
   }
 
-  const upstream = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-clientflow-webhook-secret": secret,
-    },
-    body: JSON.stringify({
-      source_name: sourceName,
-      source_external_id: inquiryId,
-      contact_name: name,
-      email,
-      phone: phone || null,
-      company_name: null,
-      message,
-    }),
-    cache: "no-store",
-  });
+  let upstream: Response;
+  try {
+    upstream = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-clientflow-webhook-secret": secret,
+      },
+      body: JSON.stringify({
+        source_name: sourceName,
+        source_external_id: inquiryId,
+        contact_name: name,
+        email,
+        phone: phone || null,
+        company_name: null,
+        message,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch (error) {
+    console.error("Clientflow enquiry sync request failed:", error);
+    return NextResponse.json({ error: "The enquiry was saved locally but workspace sync timed out." }, { status: 502 });
+  }
 
   if (!upstream.ok) {
     const detail = await upstream.text().catch(() => "");
