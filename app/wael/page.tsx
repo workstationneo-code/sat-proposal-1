@@ -87,7 +87,9 @@ export default function WaelProposal() {
       visitorMessage ? "Message: " + visitorMessage : "",
     ].filter(Boolean).join("\\n");
 
+    const inquiryId = crypto.randomUUID();
     const { error } = await supabase.from("leads").insert({
+      id: inquiryId,
       name,
       email,
       whatsapp: whatsapp || null,
@@ -110,8 +112,25 @@ export default function WaelProposal() {
       return;
     }
 
+    const syncResponse = await fetch("/api/clientflow-enquiry", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        inquiry_id: inquiryId,
+        source_name: "Gabr Academy SAT English",
+        name,
+        email,
+        phone: whatsapp,
+        message,
+      }),
+    }).catch(() => null);
+    const syncedToClientflow = Boolean(syncResponse?.ok);
+    if (!syncedToClientflow) console.error("Gabr Academy enquiry saved locally, but Clientflow sync is pending.");
+
     setSubmitState("success");
-    setSubmitMessage("Your enquiry has been sent successfully. The Veltrix team will be in touch soon.");
+    setSubmitMessage(syncedToClientflow
+      ? "Your enquiry has been sent successfully. The Veltrix team will be in touch soon."
+      : "Your enquiry has been saved. The team will be in touch; central workspace sync is still being configured.");
     formElement.reset();
   }
   return <main className="wael-site">
