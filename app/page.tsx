@@ -149,6 +149,24 @@ export default function Home() {
       setFormMessage("We couldn't send your enquiry. Please try again in a moment.");
       return;
     }
+    const syncResponse = await fetch("/api/clientflow-enquiry", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        inquiry_id: inquiryId,
+        name: String(form.get("name") || "").trim(),
+        email: String(form.get("email") || "").trim(),
+        phone: String(form.get("phone") || "").trim(),
+        message: [
+          String(form.get("message") || "").trim(),
+          "Selected website package: " + selectedPackage + " (EGP " + (chosen?.price || "0") + ")",
+          "Required care plan: " + selectedCare,
+        ].filter(Boolean).join("\n"),
+      }),
+    }).catch(() => null);
+    const syncedToClientflow = Boolean(syncResponse?.ok);
+    if (!syncedToClientflow) console.error("Enquiry saved locally, but Clientflow sync is pending.");
+
     const { error: notificationError } = await supabase.functions.invoke("sat-proposal-notify", {
       body: { inquiry_id: inquiryId },
     });
