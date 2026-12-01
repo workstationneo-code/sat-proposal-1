@@ -175,7 +175,9 @@ export default function Home() {
       console.error("Enquiry saved, but email notification could not be sent.", notificationError);
     }
     setFormState("success");
-    setFormMessage("Your enquiry has been received. Thank you — we'll be in touch.");
+    setFormMessage(syncedToClientflow
+      ? "Your enquiry has been received and added to the shared workspace. Thank you — we'll be in touch."
+      : "Your enquiry has been received. Our team will be in touch; shared workspace sync is still being configured.");
     formElement.reset();
   }
 
