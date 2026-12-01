@@ -154,6 +154,7 @@ export default function Home() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         inquiry_id: inquiryId,
+        source_name: "Abdullah Khaled SAT Math",
         name: String(form.get("name") || "").trim(),
         email: String(form.get("email") || "").trim(),
         phone: String(form.get("phone") || "").trim(),
