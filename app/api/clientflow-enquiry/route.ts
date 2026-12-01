@@ -21,6 +21,10 @@ export async function POST(request: Request) {
   const phone = String(body.phone ?? "").trim().slice(0, 80);
   const message = String(body.message ?? "").trim().slice(0, 4000);
   const inquiryId = String(body.inquiry_id ?? "").trim().slice(0, 100);
+  const sourceName = String(body.source_name ?? "Abdullah Khaled SAT Math").trim();
+  if (!["Abdullah Khaled SAT Math","Gabr Academy SAT English"].includes(sourceName)) {
+    return NextResponse.json({ error: "Unknown proposal source." }, { status: 400 });
+  }
   if (!name || !email || !inquiryId) {
     return NextResponse.json({ error: "Name, email and enquiry ID are required." }, { status: 400 });
   }
@@ -32,7 +36,7 @@ export async function POST(request: Request) {
       "x-clientflow-webhook-secret": secret,
     },
     body: JSON.stringify({
-      source_name: "Abdullah Khaled SAT Math",
+      source_name: sourceName,
       source_external_id: inquiryId,
       contact_name: name,
       email,
